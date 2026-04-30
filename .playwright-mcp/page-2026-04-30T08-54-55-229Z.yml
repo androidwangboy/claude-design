@@ -1,0 +1,112 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: AI
+      - generic [ref=e7]: 护理文书
+    - navigation [ref=e8]:
+      - generic [ref=e9] [cursor=pointer]:
+        - generic [ref=e10]: ◈
+        - generic [ref=e11]: 工作台
+      - generic [ref=e12] [cursor=pointer]:
+        - generic [ref=e13]: ◇
+        - generic [ref=e14]: 患者列表
+      - generic [ref=e15] [cursor=pointer]:
+        - generic [ref=e16]: ▣
+        - generic [ref=e17]: 护理记录
+      - generic [ref=e18] [cursor=pointer]:
+        - generic [ref=e19]: ⟐
+        - generic [ref=e20]: AI 辅助
+        - generic [ref=e21]: NEW
+      - generic [ref=e22] [cursor=pointer]:
+        - generic [ref=e23]: ⟳
+        - generic [ref=e24]: 交接班
+      - generic [ref=e25] [cursor=pointer]:
+        - generic [ref=e26]: ⚙
+        - generic [ref=e27]: 设置
+    - generic [ref=e28]:
+      - generic [ref=e29]: 张
+      - generic [ref=e30]:
+        - generic [ref=e31]: 张晓明 RN
+        - generic [ref=e32]: 白班 08:00-16:00
+  - generic [ref=e33]:
+    - banner [ref=e34]:
+      - generic [ref=e35]: AI 辅助
+      - textbox "搜索患者、医嘱..." [ref=e37]
+      - generic [ref=e38]:
+        - generic [ref=e39]:
+          - img [ref=e40]
+          - generic [ref=e42]: "3"
+        - generic [ref=e43]: 16:54
+    - generic [ref=e177]:
+      - generic [ref=e178]:
+        - generic [ref=e179]:
+          - generic [ref=e180]: "患者:"
+          - combobox [ref=e181]:
+            - option "3床 李明华" [selected]
+            - option "7床 王秀芳"
+            - option "12床 陈志强"
+          - generic [ref=e182]:
+            - button "入院评估" [ref=e183] [cursor=pointer]
+            - button "日常护理" [ref=e184] [cursor=pointer]
+            - button "特殊护理" [ref=e185] [cursor=pointer]
+            - button "出院评估" [ref=e186] [cursor=pointer]
+        - generic [ref=e187]:
+          - generic [ref=e188]: 记录输入
+          - textbox "输入护理记录内容，或点击下方麦克风使用语音录入..." [ref=e189]
+          - generic [ref=e190]:
+            - button [ref=e191] [cursor=pointer]:
+              - img [ref=e192]
+            - generic [ref=e195]: 点击开始语音录入
+        - generic [ref=e196]:
+          - generic [ref=e197]:
+            - generic [ref=e198]: ⟐
+            - generic [ref=e199]: AI 智能草稿
+            - generic [ref=e200]: 自动生成，可编辑
+          - generic [ref=e201]: 护理评估 - 2026-04-30 10:15 【生命体征】 患者今日晨间生命体征测量完成：T 36.8°C, HR 78bpm, BP 142/88mmHg, SpO2 97% 空腹血糖 8.2mmol/L，较昨日（7.9）上升0.3mmol/L 【主诉】 患者主诉双足麻木感持续存在，夜间偶有刺痛感，影响睡眠 【护理措施】 1. 已协助晨间护理，保持皮肤清洁干燥 2. 足部检查无红肿破溃，已涂抹润肤霜 3. 已将患者主诉报告王建国医生，待处理 【健康教育】 已对患者进行糖尿病足部护理指导，强调每日自查足部
+          - generic [ref=e202]:
+            - button "确认提交" [ref=e203] [cursor=pointer]
+            - button "编辑修改" [ref=e204] [cursor=pointer]
+            - button "重新生成" [ref=e205] [cursor=pointer]
+            - generic [ref=e206]: 待修改
+        - generic [ref=e207]:
+          - generic [ref=e208]: 提交历史
+          - generic [ref=e209]:
+            - generic [ref=e210]: 今天 08:00
+            - generic [ref=e211]: 入院评估
+            - generic [ref=e212]: AI辅助
+          - generic [ref=e213]:
+            - generic [ref=e214]: 昨天 16:00
+            - generic [ref=e215]: 日常护理
+            - generic [ref=e216]: AI辅助
+          - generic [ref=e217]:
+            - generic [ref=e218]: 昨天 08:30
+            - generic [ref=e219]: 血糖监测
+            - generic [ref=e220]: 手动
+      - generic [ref=e221]:
+        - generic [ref=e222]:
+          - generic [ref=e223]: 智能洞察
+          - generic [ref=e224]:
+            - generic [ref=e225]: ⚡
+            - generic [ref=e226]: 检测到血糖连续2日上升，建议关注
+          - generic [ref=e227]:
+            - generic [ref=e228]: ⚡
+            - generic [ref=e229]: 患者睡眠问题与足部症状相关
+          - generic [ref=e230]:
+            - generic [ref=e231]: ⚡
+            - generic [ref=e232]: 糖尿病足风险评分：中风险（较入院时提升）
+        - generic [ref=e233]:
+          - generic [ref=e234]: 推荐护理措施
+          - generic [ref=e235]: 增加足部血运评估频次
+          - generic [ref=e237]: 夜间加强巡视
+          - generic [ref=e239]: 联系营养师调整饮食方案
+        - generic [ref=e241]:
+          - generic [ref=e242]: 语音记录历史
+          - generic [ref=e243]:
+            - generic [ref=e244]: 最近录入
+            - generic [ref=e245]: 95%
+          - generic [ref=e246]:
+            - generic [ref=e247]: 平均准确率
+            - generic [ref=e248]: 92%
+          - generic [ref=e249]:
+            - generic [ref=e250]: 今日录入次数
+            - generic [ref=e251]: 4次

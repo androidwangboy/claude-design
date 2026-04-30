@@ -1,0 +1,6 @@
+[   12832ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js:29904
+[   13412ms] [WARNING] You are using the in-browser Babel transformer. Be sure to precompile your scripts for production - https://babeljs.io/docs/setup/ @ https://unpkg.com/@babel/standalone@7.29.0/babel.min.js:2
+[   13653ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8787/src/pages/patient-detail.jsx:0
+[   13657ms] Error: Could not load http://localhost:8787/src/pages/patient-detail.jsx
+    at d.src.i.onreadystatechange (https://unpkg.com/@babel/standalone@7.29.0/babel.min.js:3:3129264)
+[   13852ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8787/favicon.ico:0

@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>慧护 · 临床护理文书系统</title>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400;1,9..40,500&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --c-primary: #2D8F8F;
+      --c-primary-dark: #1F7070;
+      --c-primary-light: #E8F4F4;
+      --c-primary-muted: #B8DCDC;
+      --c-surface: #F6F3EE;
+      --c-surface-warm: #EDE9E2;
+      --c-card: #FFFFFF;
+      --c-text: #1C2B2B;
+      --c-text-secondary: #5C6E6E;
+      --c-text-muted: #8E9A9A;
+      --c-border: #DDD8D0;
+      --c-border-light: #EBE7E0;
+      --c-accent: #C4813A;
+      --c-accent-light: #FFF4E8;
+      --c-accent-muted: #E8C9A0;
+      --c-success: #3D8B5E;
+      --c-success-light: #EAF5EF;
+      --c-danger: #C04A3A;
+      --c-danger-light: #FCEAE8;
+      --c-warning: #B8860B;
+      --c-warning-light: #FFF8E1;
+      --c-ai-bg: #FDF6ED;
+      --c-ai-border: #E8D5BC;
+      --c-ai-text: #8B6914;
+      --c-ai-accent: #D4A84B;
+      --font-display: 'DM Sans', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-body: 'Source Sans 3', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; }
+    body {
+      font-family: var(--font-body);
+      background: var(--c-surface);
+      color: var(--c-text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    #root { height: 100vh; overflow: hidden; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--c-text-muted); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    @keyframes waveform { 0%, 100% { height: 6px; } 50% { height: 22px; } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(212,168,75,0.15); } 50% { box-shadow: 0 0 0 8px rgba(212,168,75,0); } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+  /* ═══════════════════════════════════════════════════════════════
+     慧护 · 临床护理文书系统 — 温暖科技设计稿
+     Design: Warm Technology / 7 Screens (4 PC + 3 Mobile)
+     ═══════════════════════════════════════════════════════════════ */
+
+  const { useState, useEffect, useRef, useMemo } = React;
+
+  // ─── Mock Data ───────────────────────────────────────────────
+  const PATIENTS = [
+    { bed: '3', name: '李明华', age: 68, gender: '男', diag: '2型糖尿病伴周围神经病变', level: '一级', risk: 'yellow', status: '观察', hr: 78, bp: '142/88', spo2: 97, temp: 36.8, rr: 18, glucose: 8.2, aiFocus: true, nurse: '张晓明' },
+    { bed: '7', name: '王秀芳', age: 72, gender: '女', diag: '腹腔镜胆囊切除术后', level: '特级', risk: 'red', status: '术后观察', hr: 92, bp: '130/82', spo2: 95, temp: 37.2, rr: 20, glucose: 6.8, aiFocus: false, nurse: '张晓明' },
+    { bed: '12', name: '陈志强', age: 55, gender: '男', diag: '胆囊结石待手术', level: '二级', risk: 'green', status: '稳定', hr: 72, bp: '128/80', spo2: 98, temp: 36.5, rr: 16, glucose: 5.4, aiFocus: false, nurse: '李婷' },
+    { bed: '15', name: '刘建国', age: 63, gender: '男', diag: '高血压3级 极高危', level: '一级', risk: 'yellow', status: '观察', hr: 88, bp: '160/95', spo2: 96, temp: 36.7, rr: 19, glucose: 6.1, aiFocus: false, nurse: '张晓明' },
+    { bed: '18', name: '孙丽娟', age: 45, gender: '女', diag: '甲状腺结节术后恢复', level: '二级', risk: 'green', status: '恢复中', hr: 68, bp: '118/76', spo2: 99, temp: 36.4, rr: 15, glucose: 5.2, aiFocus: false, nurse: '李婷' },
+    { bed: '21', name: '赵德明', age: 78, gender: '男', diag: 'COPD急性加重期', level: '特级', risk: 'red', status: '危重', hr: 102, bp: '138/88', spo2: 91, temp: 37.8, rr: 26, glucose: 7.5, aiFocus: true, nurse: '张晓明' },
+  ];
+
+  const TASKS = [
+    { time: '08:00', bed: '21床', task: '雾化吸入 - 布地奈德', type: '用药', urgent: true, done: false },
+    { time: '08:30', bed: '7床', task: '静脉输液 - 头孢呋辛 2g', type: '输液', urgent: true, done: false },
+    { time: '09:00', bed: '3床', task: '空腹血糖监测 + 足部检查', type: '评估', urgent: false, done: true },
+    { time: '09:30', bed: '12床', task: '术前宣教 + 禁食确认', type: '宣教', urgent: false, done: false },
+    { time: '10:00', bed: '15床', task: '采血标本 - 血常规+肝肾功', type: '检验', urgent: false, done: false },
+    { time: '14:00', bed: '21床', task: '血气分析复查', type: '检验', urgent: true, done: false },
+    { time: '15:30', bed: '3床', task: '胰岛素注射 10U 皮下', type: '用药', urgent: true, done: false },
+    { time: '16:00', bed: '7床', task: '伤口换药 + 引流液观察', type: '护理', urgent: false, done: false },
+  ];
+
+  const VITALS_TEMP_3 = [36.5, 36.6, 36.8, 36.7, 36.9, 36.8, 37.0, 36.8, 37.1, 36.9];
+  const VITALS_TEMP_21 = [37.2, 37.5, 37.8, 38.1, 37.9, 37.6, 37.8, 38.0, 37.7, 37.5];
+  const VITALS_HOURS = ['06:00','07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00'];
+
+  const AI_SUGGESTIONS = [
+    { patient: '21床 赵德明', text: '血氧饱和度持续低于93%，建议增加雾化频次并通知呼吸科会诊', severity: 'urgent', time: '2分钟前' },
+    { patient: '3床 李明华', text: '血糖连续3日上升趋势，建议调整胰岛素剂量并联系内分泌科', severity: 'warning', time: '15分钟前' },
+    { patient: '7床 王秀芳', text: '术后第2天，生命体征趋于平稳，可考虑下调护理等级', severity: 'info', time: '1小时前' },
+  ];
+
+  const HANDOFF_DATA = {
+    outgoing: '张晓明',
+    incoming: '刘芳',
+    shift: '白班 → 小夜班',
+    time: '16:00 - 16:30',
+    patients: [
+      { bed: '3', name: '李明华', keyEvents: ['血糖持续升高 8.2→8.5', '足部检查无新发破溃', '已报告医生待调整方案'], riskNote: '糖尿病足风险中等，需每日足部评估' },
+      { bed: '7', name: '王秀芳', keyEvents: ['术后引流通畅，淡血性', '已排气，可进流质', '切口敷料干燥'], riskNote: '明日可考虑拔除引流管' },
+      { bed: '21', name: '赵德明', keyEvents: ['血氧波动 91-94%', '雾化后有所改善', '痰液粘稠，需加强湿化'], riskNote: '重点关注血氧变化，低于90%立即通知医生' },
+    ],
+    aiSummary: '本班共护理患者6人，其中特级护理2人。21床赵德明血氧饱和度持续偏低需重点关注；3床李明华血糖控制不佳需调整方案。7床王秀芳术后恢复良好。本班次无不良事件发生。',
+  };
+
+  // ─── Icons (inline SVG) ──────────────────────────────────────
+  const Icons = {
+    home: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v9a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1v-9"/></svg>,
+    chart: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 5-9"/></svg>,
+    doc: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>,
+    handoff: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>,
+    ai: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M4.22 4.22l2.83 2.83m9.9 9.9l2.83 2.83M1 12h4m14 0h4M4.22 19.78l2.83-2.83m9.9-9.9l2.83-2.83"/></svg>,
+    phone: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>,
+    bell: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>,
+    search: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+    mic: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="1" width="6" height="14" rx="3"/><path d="M5 10a7 7 0 0014 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg>,
+    check: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+    alert: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>,
+    user: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+    heart: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>,
+    thermometer: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg>,
+    wind: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2"/></svg>,
+    zap: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+    clipboard: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>,
+    settings: (s) => <svg width={s||18} height={s||18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>,
+  };
+
+  // ─── Shared Components ───────────────────────────────────────
+  function Badge({ color, children, soft }) {
+    const colors = {
+      green: { bg: 'var(--c-success-light)', text: 'var(--c-success)', border: '#C3E0D0' },
+      red: { bg: 'var(--c-danger-light)', text: 'var(--c-danger)', border: '#F0CBC6' },
+      yellow: { bg: 'var(--c-warning-light)', text: 'var(--c-warning)', border: '#E8D9A0' },
+      blue: { bg: '#E8F0FA', text: '#3B6FA0', border: '#C8DAF0' },
+      amber: { bg: 'var(--c-accent-light)', text: 'var(--c-accent)', border: 'var(--c-ai-border)' },
+    };
+    const c = colors[color] || colors.blue;
+    return (
+      <span style={{
+        display: 'inline-flex', alignItems: 'center', gap: 4,
+        padding: soft ? '2px 8px' : '3px 10px', borderRadius: 999,
+        fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-display)',
+        background: soft ? c.bg : c.bg, color: c.text,
+        border: `1px solid ${c.border}`, lineHeight: '16px',
+        letterSpacing: '0.01em',
+      }}>{children}</span>
+    );
+  }
+
+  function StatCard({ label, value, unit, sub, color, icon }) {
+    return (
+      <div style={{
+        background: 'var(--c-card)', borderRadius: 'var(--radius-md)', padding: '16px 18px',
+        border: '1px solid var(--c-border-light)', position: 'relative', overflow: 'hidden',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+          {icon && <span style={{ color: color || 'var(--c-text-muted)', display: 'flex' }}>{icon}</span>}
+          <span style={{ fontSize: 12, color: 'var(--c-text-muted)', fontWeight: 500, fontFamily: 'var(--font-display)' }}>{label}</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+          <span style={{ fontSize: 28, fontWeight: 800, fontFamily: 'var(--font-display)', color: color || 'var(--c-text)', lineHeight: 1 }}>{value}</span>
+          {unit && <span style={{ fontSize: 13, color: 'var(--c-text-muted)', fontWeight: 500 }}>{unit}</span>}
+        </div>
+        {sub && <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 4 }}>{sub}</div>}
+      </div>
+    );
+  }
+
+  function AIInsightCard({ patient, text, severity, time }) {
+    const sevColor = severity === 'urgent' ? 'var(--c-danger)' : severity === 'warning' ? 'var(--c-accent)' : 'var(--c-primary)';
+    const sevBg = severity === 'urgent' ? 'var(--c-danger-light)' : severity === 'warning' ? 'var(--c-accent-light)' : 'var(--c-primary-light)';
+    return (
+      <div style={{
+        background: 'var(--c-ai-bg)', border: '1px solid var(--c-ai-border)',
+        borderRadius: 'var(--radius-md)', padding: '14px 16px',
+        animation: 'fadeUp 0.4s ease-out',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <span style={{
+            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            width: 22, height: 22, borderRadius: 6, background: 'var(--c-accent-light)',
+            color: 'var(--c-accent)', fontSize: 12,
+          }}>{Icons.zap(12)}</span>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-ai-text)', fontFamily: 'var(--font-display)' }}>AI 洞察</span>
+          <span style={{
+            padding: '1px 8px', borderRadius: 999, fontSize: 10, fontWeight: 600,
+            background: sevBg, color: sevColor, marginLeft: 4,
+          }}>{severity === 'urgent' ? '紧急' : severity === 'warning' ? '建议' : '参考'}</span>
+          <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--c-text-muted)' }}>{time}</span>
+        </div>
+        <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginBottom: 4, fontWeight: 500 }}>{patient}</div>
+        <div style={{ fontSize: 13, color: 'var(--c-text)', lineHeight: 1.6 }}>{text}</div>
+      </div>
+    );
+  }
+
+  function VitalMini({ label, value, unit, icon, trend, normal }) {
+    const isAbnormal = normal && (parseFloat(value) < normal[0] || parseFloat(value) > normal[1]);
+    return (
+      <div style={{
+        background: 'var(--c-card)', border: '1px solid var(--c-border-light)',
+        borderRadius: 'var(--radius-md)', padding: '14px 16px', flex: 1, minWidth: 140,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+          <span style={{ color: 'var(--c-text-muted)', display: 'flex' }}>{icon}</span>
+          <span style={{ fontSize: 11, color: 'var(--c-text-muted)', fontWeight: 500, fontFamily: 'var(--font-display)' }}>{label}</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
+          <span style={{
+            fontSize: 24, fontWeight: 800, fontFamily: 'var(--font-mono)',
+            color: isAbnormal ? 'var(--c-danger)' : 'var(--c-text)', lineHeight: 1,
+          }}>{value}</span>
+          <span style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{unit}</span>
+          {trend && <span style={{ fontSize: 11, color: trend === 'up' ? 'var(--c-danger)' : trend === 'down' ? 'var(--c-success)' : 'var(--c-text-muted)', marginLeft: 4 }}>{trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→'}</span>}
+        </div>
+      </div>
+    );
+  }
+
+  // ─── SVG Trend Chart ─────────────────────────────────────────
+  function TrendChart({ data, data2, labels, title, yMin, yMax, normalRange, height }) {
+    const h = height || 180;
+    const w = 520;
+    const pad = { top: 20, right: 20, bottom: 32, left: 42 };
+    const cw = w - pad.left - pad.right;
+    const ch = h - pad.top - pad.bottom;
+    const range = yMax - yMin;
+    const gridLines = 5;
+
+    function toY(v) { return pad.top + ch - ((v - yMin) / range) * ch; }
+    function toX(i) { return pad.left + (i / (data.length - 1)) * cw; }
+
+    const pathD = data.map((v, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(' ');
+    const areaD = pathD + ` L${toX(data.length - 1).toFixed(1)},${(pad.top + ch).toFixed(1)} L${pad.left},${(pad.top + ch).toFixed(1)} Z`;
+
+    return (
+      <div style={{ background: 'var(--c-card)', border: '1px solid var(--c-border-light)', borderRadius: 'var(--radius-md)', padding: '16px 18px' }}>
+        {title && <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-text)', marginBottom: 12, fontFamily: 'var(--font-display)' }}>{title}</div>}
+        <svg width="100%" viewBox={`0 0 ${w} ${h}`} style={{ display: 'block' }}>
+          {/* Normal range band */}
+          {normalRange && (
+            <rect x={pad.left} y={toY(normalRange[1])} width={cw} height={toY(normalRange[0]) - toY(normalRange[1])}
+              fill="var(--c-success-light)" opacity="0.5" rx="2" />
+          )}
+          {/* Grid lines */}
+          {Array.from({ length: gridLines + 1 }, (_, i) => {
+            const y = pad.top + (i / gridLines) * ch;
+            const val = (yMax - (i / gridLines) * range).toFixed(1);
+            return (
+              <g key={i}>
+                <line x1={pad.left} y1={y} x2={w - pad.right} y2={y} stroke="var(--c-border-light)" strokeWidth="1" />
+                <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="10" fill="var(--c-text-muted)" fontFamily="var(--font-mono)">{val}</text>
+              </g>
+            );
+          })}
+          {/* X labels */}
+          {labels.map((l, i) => (
+            <text key={i} x={toX(i)} y={h - 8} textAnchor="middle" fontSize="10" fill="var(--c-text-muted)" fontFamily="var(--font-mono)">{l}</text>
+          ))}
+          {/* Area fill */}
+          <path d={areaD} fill="var(--c-primary)" opacity="0.08" />
+          {/* Line */}
+          <path d={pathD} fill="none" stroke="var(--c-primary)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Data points */}
+          {data.map((v, i) => (
+            <g key={i}>
+              <circle cx={toX(i)} cy={toY(v)} r="4" fill="var(--c-card)" stroke="var(--c-primary)" strokeWidth="2" />
+              <text x={toX(i)} y={toY(v) - 10} textAnchor="middle" fontSize="10" fill="var(--c-text-secondary)" fontFamily="var(--font-mono)" fontWeight="500">{v}</text>
+            </g>
+          ))}
+          {/* Second line */}
+          {data2 && (
+            <>
+              <path d={data2.map((v, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(' ')} fill="none" stroke="var(--c-accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+              {data2.map((v, i) => (
+                <circle key={i} cx={toX(i)} cy={toY(v)} r="3.5" fill="var(--c-card)" stroke="var(--c-accent)" strokeWidth="2" opacity="0.85" />
+              ))}
+            </>
+          )}
+        </svg>
+      </div>
+    );
+  }
+
+  // ─── PC Sidebar ──────────────────────────────────────────────
+  function PCSidebar({ currentPage, onNavigate }) {
+    const [hovered, setHovered] = useState(null);
+    const navItems = [
+      { key: 'dashboard', label: '工作台', icon: Icons.home },
+      { key: 'documentation', label: '护理记录', icon: Icons.doc },
+      { key: 'vitals', label: '生命体征', icon: Icons.chart },
+      { key: 'handoff', label: '智能交班', icon: Icons.handoff },
+    ];
+
+    return (
+      <aside style={{
+        width: 220, height: '100%', background: 'var(--c-card)',
+        borderRight: '1px solid var(--c-border-light)',
+        display: 'flex', flexDirection: 'column', flexShrink: 0,
+      }}>
+        {/* Logo */}
+        <div style={{ padding: '20px 18px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{
+            width: 32, height: 32, borderRadius: 8,
+            background: 'linear-gradient(135deg, var(--c-primary), #3AAFAF)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: '#fff', fontSize: 14, fontWeight: 800, fontFamily: 'var(--font-display)',
+          }}>慧</div>
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--c-text)', fontFamily: 'var(--font-display)', lineHeight: 1.2 }}>慧护</div>
+            <div style={{ fontSize: 10, color: 'var(--c-text-muted)', letterSpacing: '0.05em' }}>NURSING AI</div>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav style={{ flex: 1, padding: '4px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {navItems.map(item => {
+            const active = currentPage === item.key;
+            const hoveredItem = hovered === item.key;
+            return (
+              <div key={item.key}
+                onClick={() => onNavigate(item.key)}
+                onMouseEnter={() => setHovered(item.key)}
+                onMouseLeave={() => setHovered(null)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px',
+                  borderRadius: 'var(--radius-sm)', cursor: 'pointer',
+                  background: active ? 'var(--c-primary-light)' : hoveredItem ? 'var(--c-surface)' : 'transparent',
+                  color: active ? 'var(--c-primary-dark)' : 'var(--c-text-secondary)',
+                  fontWeight: active ? 600 : 400, fontSize: 13.5,
+                  transition: 'all 0.15s ease',
+                  borderLeft: active ? '3px solid var(--c-primary)' : '3px solid transparent',
+                }}>
+                <span style={{ display: 'flex', opacity: active ? 1 : 0.7 }}>{item.icon(17)}</span>
+                <span style={{ fontFamily: 'var(--font-display)' }}>{item.label}</span>
+              </div>
+            );
+          })}
+        </nav>
+
+        {/* AI Status */}
+        <div style={{ margin: '0 10px 8px', padding: '10px 12px', background: 'var(--c-ai-bg)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--c-ai-border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--c-accent)', animation: 'pulse 2s infinite' }}></span>
+            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--c-ai-text)', fontFamily: 'var(--font-display)' }}>AI 助手在线</span>
+          </div>
+          <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', lineHeight: 1.4 }}>今日已辅助 12 条记录</div>
+        </div>
+
+        {/* User Profile */}
+        <div style={{ padding: '12px 14px', borderTop: '1px solid var(--c-border-light)', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{
+            width: 36, height: 36, borderRadius: '50%',
+            background: 'linear-gradient(135deg, #7CB9A8, #5A9E8F)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: '#fff', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font-display)',
+          }}>张</div>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--c-text)' }}>张晓明</div>
+            <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>白班 · 内科二病区</div>
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
+  // ─── PC Header ───────────────────────────────────────────────
+  function PCHeader({ title }) {
+    return (
+      <header style={{
+        height: 52, display: 'flex', alignItems: 'center', padding: '0 24px',
+        background: 'var(--c-card)', borderBottom: '1px solid var(--c-border-light)',
+        flexShrink: 0, gap: 16,
+      }}>
+        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--c-text)', fontFamily: 'var(--font-display)' }}>{title}</div>
+        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: 8, width: '100%', maxWidth: 400,
+            height: 34, borderRadius: 8, border: '1px solid var(--c-border)',
+            background: 'var(--c-surface)', padding: '0 12px',
+          }}>
+            <span style={{ color: 'var(--c-text-muted)', display: 'flex' }}>{Icons.search(14)}</span>
+            <input placeholder="搜索患者、医嘱、护理记录..." style={{
+              border: 'none', background: 'none', outline: 'none', flex: 1,
+              fontSize: 13, color: 'var(--c-text)', fontFamily: 'var(--font-body)',
+            }} />
+          </div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <div style={{ position: 'relative', cursor: 'pointer', color: 'var(--c-text-secondary)' }}>
+            {Icons.bell(18)}
+            <span style={{
+              position: 'absolute', top: -5, right: -6, width: 15, height: 15,
+              borderRadius: '50%', background: 'var(--c-danger)', color: '#fff',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 9, fontWeight: 700, border: '2px solid var(--c-card)',
+            }}>3</span>
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--c-text-muted)', fontFamily: 'var(--font-mono)' }}>
+            2026-04-30 08:32
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  PC SCREEN 1: 护理工作台
+  // ═══════════════════════════════════════════════════════════════
+  function DashboardScreen() {
+    const [taskDone, setTaskDone] = useState(TASKS.map(t => t.done));
+    const toggleTask = (i) => {
+      const next = [...taskDone]; next[i] = !next[i]; setTaskDone(next);
+    };
+    const completedCount = taskDone.filter(Boolean).length;
+    const pct = Math.round((completedCount / taskDone.length) * 100);
+
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 20, height: '100%', alignContent: 'start' }}>
+        {/* Main Area */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, overflow: 'auto', paddingRight: 4 }}>
+          {/* Stat Cards Row */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+            <StatCard label="今日患者" value="6" unit="人" color="var(--c-primary)" icon={Icons.user(14)} sub="特级 2 · 一级 2 · 二级 2" />
+            <StatCard label="待完成任务" value={String(TASKS.length - completedCount)} unit="项" color="var(--c-accent)" icon={Icons.clipboard(14)} sub={`已完成 ${completedCount}/${TASKS.length}`} />
+            <StatCard label="AI 辅助记录" value="12" unit="条" color="var(--c-primary)" icon={Icons.ai(14)} sub="较昨日 +3" />
+            <StatCard label="护理风险提醒" value="3" unit="条" color="var(--c-danger)" icon={Icons.alert(14)} sub="1条需紧急处理" />
+          </div>
+
+          {/* AI Alert Banner */}
+          <div style={{
+            background: 'linear-gradient(135deg, var(--c-ai-bg), #FDF9F3)',
+            border: '1px solid var(--c-ai-border)', borderRadius: 'var(--radius-md)',
+            padding: '16px 20px', animation: 'fadeUp 0.4s ease-out',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <span style={{ color: 'var(--c-accent)', display: 'flex' }}>{Icons.zap(16)}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-ai-text)', fontFamily: 'var(--font-display)' }}>AI 智能提醒</span>
+              <Badge color="amber">今日优先</Badge>
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--c-text)', lineHeight: 1.6 }}>
+              <strong>21床 赵德明</strong> 血氧饱和度持续低于93%，建议增加雾化频次并通知呼吸科会诊。
+              <span style={{ color: 'var(--c-text-muted)', fontSize: 12, marginLeft: 8 }}>2分钟前</span>
+            </div>
+            <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+              <button style={{ padding: '6px 14px', borderRadius: 6, border: 'none', background: 'var(--c-accent)', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'var(--font-display)' }}>立即处理</button>
+              <button style={{ padding: '6px 14px', borderRadius: 6, border: '1px solid var(--c-ai-border)', background: 'transparent', color: 'var(--c-text-secondary)', fontSize: 12, cursor: 'pointer' }}>稍后提醒</button>
+            </div>
+          </div>
+
+          {/* Patient Table */}
+          <div style={{ background: 'var(--c-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--c-border-light)', overflow: 'hidden' }}>
+            <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--c-border-light)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: 14, fontWeight: 700, fontFamily: 'var(--font-display)' }}>患者概览</span>
+              <span style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>{PATIENTS.length} 人 · 按风险等级排序</span>
+            </div>
+            {/* Table Header */}
+            <div style={{
+              display: 'grid', gridTemplateColumns: '60px 100px 1fr 140px 100px 80px 80px 80px',
+              padding: '10px 18px', fontSize: 11, color: 'var(--c-text-muted)', fontWeight: 600,
+              fontFamily: 'var(--font-display)', borderBottom: '1px solid var(--c-border-light)',
+              background: 'var(--c-surface)',
+            }}>
+              <span>床号</span><span>患者</span><span>诊断</span><span>护理等级</span><span>状态</span><span style={{textAlign:'center'}}>HR</span><span style={{textAlign:'center'}}>BP</span><span style={{textAlign:'center'}}>SpO₂</span>
+            </div>
+            {/* Patient Rows */}
+            {PATIENTS.sort((a,b) => {const o={red:0,yellow:1,green:2}; return o[a.risk]-o[b.risk];}).map((p, i) => (
+              <div key={p.bed} style={{
+                display: 'grid', gridTemplateColumns: '60px 100px 1fr 140px 100px 80px 80px 80px',
+                padding: '12px 18px', fontSize: 13, alignItems: 'center',
+                borderBottom: i < PATIENTS.length - 1 ? '1px solid var(--c-border-light)' : 'none',
+                background: p.aiFocus ? 'var(--c-ai-bg)' : i % 2 === 0 ? 'var(--c-card)' : 'var(--c-surface)',
+                cursor: 'pointer', transition: 'background 0.15s',
+              }}>
+                <span style={{ fontSize: 16, fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--c-primary)' }}>{p.bed}</span>
+                <div>
+                  <div style={{ fontWeight: 600 }}>{p.name}</div>
+                  <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>{p.gender} · {p.age}岁</div>
+                </div>
+                <span style={{ fontSize: 12, color: 'var(--c-text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 12 }}>{p.diag}</span>
+                <div><Badge color={p.risk}>{p.level}护理</Badge></div>
+                <span style={{ fontSize: 12, color: 'var(--c-text-secondary)' }}>{p.status}</span>
+                <span style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600 }}>{p.hr}</span>
+                <span style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 12 }}>{p.bp}</span>
+                <span style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600, color: p.spo2 < 95 ? 'var(--c-danger)' : 'var(--c-text)' }}>{p.spo2}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Sidebar: Tasks */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto' }}>
+          {/* Task Progress */}
+          <div style={{ background: 'var(--c-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--c-border-light)', padding: '16px 18px', textAlign: 'center' }}>
+            <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginBottom: 10, fontFamily: 'var(--font-display)', fontWeight: 500 }}>今日进度</div>
+            <svg width="90" height="90" viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="36" fill="none" stroke="var(--c-border-light)" strokeWidth="6" />
+              <circle cx="45" cy="45" r="36" fill="none" stroke="var(--c-primary)" strokeWidth="6"
+                strokeDasharray={`${2 * Math.PI * 36}`} strokeDashoffset={`${2 * Math.PI * 36 * (1 - pct / 100)}`}
+                strokeLinecap="round" transform="rotate(-90 45 45)" style={{ transition: 'stroke-dashoffset 0.5s ease' }} />
+              <text x="45" y="42" textAnchor="middle" fontSize="20" fontWeight="800" fontFamily="var(--font-display)" fill="var(--c-text)">{completedCount}/{taskDone.length}</text>
+              <text x="45" y="58" textAnchor="middle" fontSize="10" fill="var(--c-text-muted)">{pct}% 完成</text>
+            </svg>
+          </div>
+
+          {/* Task List */}
+          <div style={{ background: 'var(--c-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--c-border-light)', padding: '14px 0' }}>
+            <div style={{ padding: '0 16px 10px', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font-display)', borderBottom: '1px solid var(--c-border-light)' }}>今日任务</div>
+            {TASKS.map((t, i) => (
+              <div key={i} onClick={() => toggleTask(i)} style={{
+                display: 'flex', alignItems: 'center', gap: 8, padding: '9px 16px', cursor: 'pointer',
+                opacity: taskDone[i] ? 0.5 : 1, transition: 'opacity 0.2s',
+              }}>
+                <div style={{
+                  width: 16, height: 16, borderRadius: 4, flexShrink: 0,
+                  border: `2px solid ${taskDone[i] ? 'var(--c-primary)' : 'var(--c-border)'}`,
+                  background: taskDone[i] ? 'var(--c-primary)' : 'transparent',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  transition: 'all 0.2s',
+                }}>
+                  {taskDone[i] && <span style={{ color: '#fff', fontSize: 10 }}>{Icons.check(10)}</span>}
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{
+                    fontSize: 12, color: taskDone[i] ? 'var(--c-text-muted)' : 'var(--c-text)',
+                    textDecoration: taskDone[i] ? 'line-through' : 'none', lineHeight: 1.3,
+                  }}>{t.task}</div>
+                  <div style={{ fontSize: 10.5, color: 'var(--c-text-muted)', marginTop: 2 }}>
+                    <span style={{ fontFamily: 'var(--font-mono)' }}>{t.time}</span>
+                    <span style={{ margin: '0 4px' }}>·</span>
+                    <span>{t.bed}</span>
+                  </div>
+                </div>
+                {t.urgent && !taskDone[i] && <Badge color="red" soft>紧急</Badge>}
+              </div>
+            ))}
+          </div>
+
+          {/* AI Insights */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {AI_SUGGESTIONS.slice(0, 2).map((s, i) => (
+              <AIInsightCard key={i} {...s} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  PC SCREEN 2: 护理记录单
+  // ═══════════════════════════════════════════════════════════════
+  function DocumentationScreen() {
+    const [activeTab, setActiveTab] = useState('日常护理');
+    const [recording, setRecording] = useState(false);
+    const tabs = ['入院评估', '日常护理', '护理计划', '健康教育', '出院小结'];
+    const draftText = `护理评估 — 2026-04-30 08:15\n\n【生命体征】\n患者今日晨间生命体征：T 36.8°C, HR 78bpm, BP 142/88mmHg, SpO2 97%\n空腹血糖 8.2mmol/L，较昨日(7.9)上升0.3mmol/L\n\n【主诉】\n患者主诉双足麻木感持续存在，夜间偶有刺痛，影响睡眠质量\n\n【护理措施】\n1. 协助晨间护理，保持皮肤清洁干燥\n2. 足部检查无红肿破溃，已涂抹润肤霜\n3. 已将患者主诉报告王建国医生，待处理\n\n【健康教育】\n已对患者进行糖尿病足部护理指导：\n· 强调每日自查足部的重要性\n· 指导正确选择鞋袜\n· 建议控制血糖波动`;
+
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 20, height: '100%' }}>
+        {/* Left Column */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto', paddingRight: 4 }}>
+          {/* Patient & Tabs */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <div style={{
+              display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px',
+              background: 'var(--c-card)', border: '1px solid var(--c-border-light)',
+              borderRadius: 'var(--radius-sm)', fontSize: 13, fontWeight: 600,
+            }}>
+              <span style={{ color: 'var(--c-primary)', fontFamily: 'var(--font-mono)' }}>3床</span>
+              <span>李明华</span>
+              <span style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>68岁 男</span>
+            </div>
+            <div style={{ display: 'flex', gap: 4, flex: 1, justifyContent: 'flex-end' }}>
+              {tabs.map(tab => (
+                <button key={tab} onClick={() => setActiveTab(tab)} style={{
+                  padding: '6px 14px', borderRadius: 6, border: 'none', cursor: 'pointer',
+                  background: activeTab === tab ? 'var(--c-primary)' : 'var(--c-surface-warm)',
+                  color: activeTab === tab ? '#fff' : 'var(--c-text-secondary)',
+                  fontSize: 12, fontWeight: activeTab === tab ? 600 : 400,
+                  fontFamily: 'var(--font-display)', transition: 'all 0.15s',
+                }}>{tab}</button>
+              ))}
+            </div>
+          </div>
+
+          {/* Input Area */}
+          <div style={{ background: 'var(--c-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--c-border-light)', padding: '14px 16px' }}>
+            <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginBottom: 8, fontWeight: 500 }}>记录输入</div>
+            <textarea placeholder="输入护理记录内容，或使用语音录入..." style={{
+              width: '100%', minHeight: 90, resize: 'vertical', padding: '10px 12px',
+              borderRadius: 8, border: '1px solid var(--c-border)', background: 'var(--c-surface)',
+              color: 'var(--c-text)', outline: 'none', fontSize: 13, lineHeight: 1.6,
+              fontFamily: 'var(--font-body)',
+            }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
+              <button onClick={() => setRecording(!recording)} style={{
+                width: 42, height: 42, borderRadius: '50%', border: 'none', cursor: 'pointer',
+                background: recording ? 'var(--c-danger)' : 'var(--c-primary)',
+                color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                animation: recording ? 'breathe 1.5s infinite' : 'none',
+                transition: 'background 0.3s',
+              }}>{Icons.mic(18)}</button>
+              {recording && (
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 28 }}>
+                  {[0,1,2,3,4].map(i => (
+                    <span key={i} style={{
+                      display: 'inline-block', width: 3.5, borderRadius: 2,
+                      background: 'var(--c-danger)', transformOrigin: 'bottom',
+                      animation: `waveform 0.8s infinite ease-in-out`, animationDelay: `${i * 0.1}s`,
+                      height: `${10 + i * 4}px`,
+                    }} />
+                  ))}
+                </div>
+              )}
+              {!recording && <span style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>点击开始语音录入</span>}
+              <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
+                <button style={{ padding: '6px 14px', borderRadius: 6, border: 'none', background: 'var(--c-primary)', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>提交记录</button>
+                <button style={{ padding: '6px 14px', borderRadius: 6, border: '1px solid var(--c-border)', background: 'transparent', color: 'var(--c-text-secondary)', fontSize: 12, cursor: 'pointer' }}>保存草稿</button>
+              </div>
+            </div>
+          </div>
+
+          {/* AI Draft */}
+          <div style={{
+            border: '1.5px solid var(--c-ai-border)', borderRadius: 'var(--radius-md)',
+            padding: '14px 16px', background: 'var(--c-ai-bg)',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+              <span style={{
+                display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                width: 22, height: 22, borderRadius: 6, background: 'var(--c-accent-light)',
+                color: 'var(--c-accent)', fontSize: 12,
+              }}>{Icons.ai(12)}</span>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-ai-text)', fontFamily: 'var(--font-display)' }}>AI 智能草稿</span>
+              <span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--c-text-muted)' }}>自动生成 · 可编辑</span>
+            </div>
+            <pre style={{
+              whiteSpace: 'pre-wrap', background: 'var(--c-card)', padding: 14,
+              borderRadius: 8, color: 'var(--c-text)', border: '1px solid var(--c-border-light)',
+              fontSize: 12.5, lineHeight: 1.7, fontFamily: 'var(--font-body)', margin: 0,
+            }}>{draftText}</pre>
+            <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
+              <button style={{ padding: '7px 16px', borderRadius: 6, border: 'none', background: 'var(--c-accent)', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>确认提交</button>
+              <button style={{ padding: '7px 16px', borderRadius: 6, border: '1px solid var(--c-ai-border)', background: 'transparent', color: 'var(--c-ai-text)', fontSize: 12, cursor: 'pointer' }}>编辑修改</button>
+              <button style={{ padding: '7px 16px', borderRadius: 6, border: '1px solid var(--c-border)', background: 'transparent', color: 'var(--c-text-secondary)', fontSize: 12, cursor: 'pointer' }}>重新生成</button>
+              <Badge color="green" soft>已确认</Badge>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: AI Insights + History */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, overflow: 'auto' }}>
+          {/* AI Insights */}
+          <div style={{ background: 'var(--c-ai-bg)', border: '1px solid var(--c-ai-border)', borderRadius: 'var(--radius-md)', padding: '14px 16px' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--c-ai-text)', marginBottom: 10, fontFamily: 'var(--font-display)' }}>智能洞察</div>
+            {['检测到血糖连续2日上升，建议关注胰岛素方案调整', '患者睡眠问题与双足神经病变症状相关性较高', '糖尿病足风险评分：中风险（较入院时+1级）'].map((insight, i) => (
+              <div key={i} style={{ fontSize: 12, color: 'var(--c-text)', padding: '7px 0', display: 'flex', gap: 8, lineHeight: 1.5, borderBottom: i < 2 ? '1px solid var(--c-ai-border)' : 'none' }}>
+                <span style={{ color: 'var(--c-accent)', flexShrink: 0, marginTop: 2 }}>{Icons.zap(12)}</span>
+                <span>{insight}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Recommended Actions */}
+          <div style={{ background: 'var(--c-card)', border: '1px solid var(--c-border-light)', borderRadius: 'var(--radius-md)', padding: '14px 16px' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10, fontFamily: 'var(--font-display)' }}>推荐护理措施</div>
+            {['增加足部血运评估频次至每日2次', '夜间巡视重点关注睡眠质量', '联系营养科调整饮食方案', '预约下周眼科会诊（糖尿病视网膜筛查）'].map((rec, i) => (
+              <div key={i} style={{ fontSize: 12, color: 'var(--c-text)', padding: '7px 0 7px 14px', position: 'relative', lineHeight: 1.5, borderBottom: i < 3 ? '1px solid var(--c-border-light)' : 'none' }}>
+                <span style={{ position: 'absolute', left: 0, top: 12, width: 5, height: 5, borderRadius: '50%', background: 'var(--c-primary)' }}></span>
+                {rec}
+              </div>
+            ))}
+          </div>
+
+          {/* Record History */}
+          <div style={{ background: 'var(--c-card)', border: '1px solid var(--c-border-light)', borderRadius: 'var(--radius-md)', padding: '14px 16px' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10, fontFamily: 'var(--font-display)' }}>提交历史</div>
+            {[
+              { time: '08:15', type: '日常护理', method: 'AI辅助', status: '已确认' },
+              { time: '昨日 16:00', type: '日常护理', method: 'AI辅助', status: '已确认' },
+              { time: '昨日 08:30', type: '血糖监测', method: '手动', status: '已确认' },
+              { time: '04-28 16:00', type: '护理计划', method: 'AI辅助', status: '已确认' },
+            ].map((h, i) => (
+              <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0', borderBottom: i < 3 ? '1px solid var(--c-border-light)' : 'none', fontSize: 12 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--c-text-muted)', minWidth: 70 }}>{h.time}</span>
+                <span style={{ flex: 1, marginLeft: 10, fontWeight: 500 }}>{h.type}</span>
+                <Badge color={h.method === 'AI辅助' ? 'amber' : 'blue'} soft>{h.method}</Badge>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  PC SCREEN 3: 生命体征管理
+  // ═══════════════════════════════════════════════════════════════
+  function VitalsScreen() {
+    const [selectedPatient, setSelectedPatient] = useState(0);
+    const p = PATIENTS[selectedPatient];
+
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, overflow: 'auto' }}>
+        {/* Patient Tabs */}
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {PATIENTS.map((pt, i) => (
+            <button key={pt.bed} onClick={() => setSelectedPatient(i)} style={{
+              display: 'flex', alignItems: 'center', gap: 6, padding: '7px 14px',
+              borderRadius: 8, border: 'none', cursor: 'pointer', transition: 'all 0.15s',
+              background: selectedPatient === i ? 'var(--c-primary)' : 'var(--c-card)',
+              color: selectedPatient === i ? '#fff' : 'var(--c-text)',
+              boxShadow: selectedPatient === i ? '0 2px 8px rgba(45,143,143,0.25)' : '0 1px 3px rgba(0,0,0,0.04)',
+              fontWeight: selectedPatient === i ? 600 : 400, fontSize: 13,
+              fontFamily: 'var(--font-display)',
+            }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{pt.bed}床</span>
+              <span>{pt.name}</span>
+              {pt.aiFocus && <span style={{ width: 6, height: 6, borderRadius: '50%', background: selectedPatient === i ? '#fff' : 'var(--c-accent)' }}></span>}
+            </button>
+          ))}
+        </div>
+
+        {/* Patient Context Bar */}
+        <div style={{
+          background: 'var(--c-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--c-border-light)',
+          padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 16,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 20, fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--c-primary)' }}>{p.bed}床</span>
+            <span style={{ fontWeight: 600 }}>{p.name}</span>
+            <Badge color={p.risk}>{p.level}护理</Badge>
+          </div>
+          <div style={{ flex: 1 }}></div>
+          <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>{p.diag}</div>
+        </div>
+
+        {/* Vital Signs Cards */}
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <VitalMini label="体温" value={p.temp} unit="°C" icon={Icons.thermometer(14)} trend={p.temp > 37.3 ? 'up' : 'down'} normal={[36.0, 37.3]} />
+          <VitalMini label="心率" value={p.hr} unit="bpm" icon={Icons.heart(14)} trend={p.hr > 100 ? 'up' : p.hr < 60 ? 'down' : null} normal={[60, 100]} />
+          <VitalMini label="呼吸" value={p.rr} unit="/min" icon={Icons.wind(14)} normal={[12, 20]} />
+          <VitalMini label="血压" value={p.bp} unit="mmHg" icon={Icons.zap(14)} />
+          <VitalMini label="血氧" value={p.spo2} unit="%" icon={Icons.heart(14)} trend={p.spo2 < 95 ? 'down' : null} normal={[95, 100]} />
+          <VitalMini label="血糖" value={p.glucose} unit="mmol/L" icon={Icons.zap(14)} trend={p.glucose > 7.0 ? 'up' : null} normal={[3.9, 6.1]} />
+        </div>
+
+        {/* Charts */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <TrendChart
+            title="体温趋势 (24h)"
+            data={selectedPatient === 0 ? VITALS_TEMP_3 : VITALS_TEMP_21}
+            labels={VITALS_HOURS}
+            yMin={35.5} yMax={39.0}
+            normalRange={[36.0, 37.3]}
+            height={200}
+          />
+          <TrendChart
+            title="心率趋势 (24h)"
+            data={[68, 72, 75, 78, 82, 80, 78, 76, 74, 72]}
+            labels={VITALS_HOURS}
+            yMin={50} yMax={120}
+            normalRange={[60, 100]}
+            height={200}
+          />
+        </div>
+
+        {/* Blood Pressure Chart */}
+        <TrendChart
+          title="血压趋势 — 收缩压/舒张压"
+          data={[140, 142, 145, 148, 142, 138, 142, 140, 136, 138]}
+          data2={[88, 90, 92, 95, 88, 85, 88, 86, 82, 84]}
+          labels={VITALS_HOURS}
+          yMin={60} yMax={180}
+          normalRange={[90, 140]}
+          height={200}
+        />
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  PC SCREEN 4: 智能交班
+  // ═══════════════════════════════════════════════════════════════
+  function HandoffScreen() {
+    const [checkedItems, setCheckedItems] = useState({});
+    const toggleCheck = (key) => setCheckedItems(prev => ({ ...prev, [key]: !prev[key] }));
+
+    const checklist = [
+      { key: 'vitals', label: '核实所有患者生命体征已采集' },
+      { key: 'meds', label: '确认当班次用药已全部执行' },
+      { key: 'orders', label: '检查未执行医嘱已交接' },
+      { key: 'alerts', label: 'AI风险预警已逐条确认处理' },
+      { key: 'equipment', label: '抢救设备及药品完好' },
+      { key: 'environment', label: '病区环境整洁，安全设施完好' },
+    ];
+
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 20, height: '100%' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, overflow: 'auto', paddingRight: 4 }}>
+          {/* Shift Info */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, background: 'var(--c-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--c-border-light)', padding: '14px 18px' }}>
+            <div style={{ fontSize: 13, color: 'var(--c-text-muted)' }}>交班时段</div>
+            <div style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-display)' }}>{HANDOFF_DATA.shift}</div>
+            <div style={{ flex: 1 }}></div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>交班人</div>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{HANDOFF_DATA.outgoing}</div>
+              </div>
+              <span style={{ color: 'var(--c-text-muted)', fontSize: 18 }}>→</span>
+              <div>
+                <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>接班人</div>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{HANDOFF_DATA.incoming}</div>
+              </div>
+            </div>
+          </div>
+
+          {/* AI Summary */}
+          <div style={{
+            background: 'var(--c-ai-bg)', border: '1px solid var(--c-ai-border)',
+            borderRadius: 'var(--radius-md)', padding: '16px 18px',
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+              <span style={{ color: 'var(--c-accent)', display: 'flex' }}>{Icons.ai(16)}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--c-ai-text)', fontFamily: 'var(--font-display)' }}>AI 交班摘要</span>
+              <Badge color="amber">AI 生成</Badge>
+            </div>
+            <div style={{ fontSize: 13, color: 'var(--c-text)', lineHeight: 1.7, padding: '10px 14px', background: 'var(--c-card)', borderRadius: 8, border: '1px solid var(--c-border-light)' }}>
+              {HANDOFF_DATA.aiSummary}
+            </div>
+          </div>
+
+          {/* Patient Handoff Cards */}
+          <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'var(--font-display)' }}>重点患者交接</div>
+          {HANDOFF_DATA.patients.map((pt, i) => (
+            <div key={pt.bed} style={{
+              background: 'var(--c-card)', borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--c-border-light)', overflow: 'hidden',
+            }}>
+              <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--c-border-light)', display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span style={{ fontSize: 18, fontWeight: 800, fontFamily: 'var(--font-mono)', color: 'var(--c-primary)' }}>{pt.bed}床</span>
+                <span style={{ fontWeight: 600 }}>{pt.name}</span>
+                <Badge color={i === 2 ? 'red' : i === 0 ? 'yellow' : 'green'}>
+                  {i === 2 ? '危重' : i === 0 ? '一级' : '术后'}
+                </Badge>
+              </div>
+              <div style={{ padding: '12px 16px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div>
+                  <div style={{ fontSize: 11, color: 'var(--c-text-muted)', fontWeight: 600, marginBottom: 6, fontFamily: 'var(--font-display)' }}>本班关键事件</div>
+                  {pt.keyEvents.map((ev, j) => (
+                    <div key={j} style={{ fontSize: 12, color: 'var(--c-text)', padding: '4px 0 4px 12px', position: 'relative', lineHeight: 1.5 }}>
+                      <span style={{ position: 'absolute', left: 0, top: 10, width: 4, height: 4, borderRadius: '50%', background: 'var(--c-primary)' }}></span>
+                      {ev}
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <div style={{ fontSize: 11, color: 'var(--c-text-muted)', fontWeight: 600, marginBottom: 6, fontFamily: 'var(--font-display)' }}>风险提示</div>
+                  <div style={{ fontSize: 12, color: 'var(--c-accent)', background: 'var(--c-accent-light)', padding: '8px 10px', borderRadius: 6, lineHeight: 1.5 }}>
+                    {pt.riskNote}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Right Column: Checklist + Sign */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, overflow: 'auto' }}>
+          {/* Checklist */}
+          <div style={{ background: 'var(--c-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--c-border-light)', padding: '14px 0' }}>
+            <div style={{ padding: '0 16px 10px', fontSize: 13, fontWeight: 700, fontFamily: 'var(--font-display)', borderBottom: '1px solid var(--c-border-light)' }}>
+              交班核查清单
+            </div>
+            {checklist.map((item, i) => (
+              <div key={item.key} onClick={() => toggleCheck(item.key)} style={{
+                display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px', cursor: 'pointer',
+                borderBottom: i < checklist.length - 1 ? '1px solid var(--c-border-light)' : 'none',
+              }}>
+                <div style={{
+                  width: 18, height: 18, borderRadius: 5, flexShrink: 0,
+                  border: `2px solid ${checkedItems[item.key] ? 'var(--c-primary)' : 'var(--c-border)'}`,
+                  background: checkedItems[item.key] ? 'var(--c-primary)' : 'transparent',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  {checkedItems[item.key] && <span style={{ color: '#fff', fontSize: 11 }}>{Icons.check(11)}</span>}
+                </div>
+                <span style={{ fontSize: 12.5, color: checkedItems[item.key] ? 'var(--c-text-muted)' : 'var(--c-text)', textDecoration: checkedItems[item.key] ? 'line-through' : 'none' }}>{item.label}</span>
+              </div>
+            ))}
+            <div style={{ padding: '10px 16px 0' }}>
+              <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>
+                已完成 {Object.values(checkedItems).filter(Boolean).length}/{checklist.length}
+              </div>
+            </div>
+          </div>
+
+          {/* Signature Area */}
+          <div style={{ background: 'var(--c-card)', borderRadius: 'var(--radius-md)', border: '1px solid var(--c-border-light)', padding: '16px' }}>
+            <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 12, fontFamily: 'var(--font-display)' }}>确认签名</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div>
+                <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginBottom: 4 }}>交班人签名</div>
+                <div style={{
+                  height: 60, border: '1px dashed var(--c-border)', borderRadius: 8,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'var(--c-surface)', fontSize: 14, color: 'var(--c-primary)',
+                  fontWeight: 600, fontFamily: 'var(--font-body)',
+                }}>张晓明</div>
+              </div>
+              <div>
+                <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginBottom: 4 }}>接班人签名</div>
+                <div style={{
+                  height: 60, border: '1px dashed var(--c-border)', borderRadius: 8,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'var(--c-surface)', fontSize: 13, color: 'var(--c-text-muted)',
+                }}>等待签名...</div>
+              </div>
+            </div>
+            <button style={{
+              width: '100%', padding: '10px', borderRadius: 8, border: 'none', marginTop: 12,
+              background: 'var(--c-primary)', color: '#fff', fontSize: 13, fontWeight: 700,
+              cursor: 'pointer', fontFamily: 'var(--font-display)',
+            }}>确认交班完成</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  MOBILE SCREENS
+  // ═══════════════════════════════════════════════════════════════
+
+  // --- M1: Mobile Dashboard ---
+  function MobileDashboard() {
+    return (
+      <div style={{ padding: '0 16px 80px', fontFamily: 'var(--font-body)', background: 'var(--c-surface)', minHeight: '100%' }}>
+        {/* Header */}
+        <div style={{ padding: '16px 0 12px' }}>
+          <div style={{ fontSize: 13, color: 'var(--c-text-muted)' }}>早上好，张晓明</div>
+          <div style={{ fontSize: 22, fontWeight: 800, fontFamily: 'var(--font-display)', marginTop: 2 }}>
+            今日工作台
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--c-text-muted)', marginTop: 4 }}>内科二病区 · 白班 · 2026-04-30</div>
+        </div>
+
+        {/* Quick Stats */}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginBottom: 14 }}>
+          {[
+            { label: '患者', value: '6', color: 'var(--c-primary)' },
+            { label: '待完成', value: '6', color: 'var(--c-accent)' },
+            { label: 'AI辅助', value: '12', color: 'var(--c-primary)' },
+          ].map((s, i) => (
+            <div key={i} style={{ background: 'var(--c-card)', borderRadius: 10, padding: '12px 10px', textAlign: 'center', border: '1px solid var(--c-border-light)' }}>
+              <div style={{ fontSize: 22, fontWeight: 800, fontFamily: 'var(--font-display)', color: s.color }}>{s.value}</div>
+              <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 2 }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* AI Alert */}
+        <div style={{
+          background: 'var(--c-ai-bg)', border: '1px solid var(--c-ai-border)',
+          borderRadius: 10, padding: '12px 14px', marginBottom: 14,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+            <span style={{ color: 'var(--c-accent)', fontSize: 13 }}>{Icons.zap(13)}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-ai-text)', fontFamily: 'var(--font-display)' }}>AI 提醒</span>
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--c-text)', lineHeight: 1.5 }}>
+            <strong>21床</strong> 赵德明 SpO2持续偏低，建议优先处理
+          </div>
+        </div>
+
+        {/* Priority Tasks */}
+        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 10, fontFamily: 'var(--font-display)' }}>优先任务</div>
+        {TASKS.filter(t => t.urgent).slice(0, 4).map((t, i) => (
+          <div key={i} style={{
+            background: 'var(--c-card)', borderRadius: 10, padding: '12px 14px',
+            border: '1px solid var(--c-border-light)', marginBottom: 8,
+            display: 'flex', alignItems: 'center', gap: 10,
+          }}>
+            <div style={{
+              width: 36, height: 36, borderRadius: 8, flexShrink: 0,
+              background: 'var(--c-primary-light)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 13, fontWeight: 800, color: 'var(--c-primary)', fontFamily: 'var(--font-mono)',
+            }}>{t.bed.replace('床','')}</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 600 }}>{t.task}</div>
+              <div style={{ fontSize: 11, color: 'var(--c-text-muted)', marginTop: 2 }}>
+                <span style={{ fontFamily: 'var(--font-mono)' }}>{t.time}</span>
+                <span style={{ margin: '0 4px' }}>·</span>
+                {t.bed}
+              </div>
+            </div>
+            <Badge color="red" soft>紧急</Badge>
+          </div>
+        ))}
+
+        {/* Quick Actions */}
+        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 10, marginTop: 4, fontFamily: 'var(--font-display)' }}>快捷操作</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          {[
+            { label: '体征采集', icon: Icons.heart(16), color: 'var(--c-primary)' },
+            { label: '护理记录', icon: Icons.doc(16), color: 'var(--c-accent)' },
+            { label: '巡视签到', icon: Icons.check(16), color: 'var(--c-success)' },
+            { label: 'AI 助手', icon: Icons.ai(16), color: 'var(--c-accent)' },
+          ].map((action, i) => (
+            <div key={i} style={{
+              background: 'var(--c-card)', borderRadius: 10, padding: '14px',
+              border: '1px solid var(--c-border-light)', display: 'flex', alignItems: 'center', gap: 10,
+              cursor: 'pointer',
+            }}>
+              <span style={{ color: action.color }}>{action.icon}</span>
+              <span style={{ fontSize: 13, fontWeight: 600 }}>{action.label}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom Tab Bar */}
+        <div style={{
+          position: 'sticky', bottom: 0, left: 0, right: 0,
+          display: 'flex', justifyContent: 'space-around', padding: '10px 0 6px',
+          background: 'var(--c-card)', borderTop: '1px solid var(--c-border-light)',
+          marginTop: 14, marginLeft: -16, marginRight: -16, paddingLeft: 16, paddingRight: 16,
+        }}>
+          {[
+            { label: '工作台', icon: Icons.home(18), active: true },
+            { label: '体征', icon: Icons.chart(18) },
+            { label: '记录', icon: Icons.doc(18) },
+            { label: '我的', icon: Icons.user(18) },
+          ].map((tab, i) => (
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+              <span style={{ color: tab.active ? 'var(--c-primary)' : 'var(--c-text-muted)' }}>{tab.icon}</span>
+              <span style={{ fontSize: 10, color: tab.active ? 'var(--c-primary)' : 'var(--c-text-muted)', fontWeight: tab.active ? 600 : 400 }}>{tab.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // --- M2: Mobile Vital Signs Capture ---
+  function MobileVitals() {
+    const p = PATIENTS[0];
+    const [temp, setTemp] = useState('36.8');
+    const [hr, setHr] = useState('78');
+    const [bp, setBp] = useState('142/88');
+    const [spo2, setSpo2] = useState('97');
+
+    return (
+      <div style={{ padding: '0 16px 80px', fontFamily: 'var(--font-body)', background: 'var(--c-surface)', minHeight: '100%' }}>
+        {/* Patient Header */}
+        <div style={{
+          padding: '14px', borderRadius: 12, background: 'var(--c-card)',
+          border: '1px solid var(--c-border-light)', marginBottom: 14,
+          display: 'flex', alignItems: 'center', gap: 10,
+        }}>
+          <div style={{
+            width: 40, height: 40, borderRadius: 10, background: 'var(--c-primary)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: '#fff', fontSize: 16, fontWeight: 800, fontFamily: 'var(--font-mono)',
+          }}>3</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-display)' }}>李明华</div>
+            <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>68岁 · 男 · 2型糖尿病</div>
+          </div>
+          <Badge color="yellow">一级护理</Badge>
+        </div>
+
+        {/* Section Title */}
+        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 10, fontFamily: 'var(--font-display)' }}>生命体征采集</div>
+
+        {/* Input Fields */}
+        {[
+          { label: '体温', value: temp, onChange: setTemp, unit: '°C', icon: Icons.thermometer(14), normal: '正常 36.0-37.3' },
+          { label: '心率', value: hr, onChange: setHr, unit: 'bpm', icon: Icons.heart(14), normal: '正常 60-100' },
+          { label: '血压', value: bp, onChange: setBp, unit: 'mmHg', icon: Icons.zap(14), normal: '正常 <140/90' },
+          { label: '血氧', value: spo2, onChange: setSpo2, unit: '%', icon: Icons.heart(14), normal: '正常 ≥95%' },
+        ].map((field, i) => (
+          <div key={i} style={{
+            background: 'var(--c-card)', borderRadius: 10, padding: '12px 14px',
+            border: '1px solid var(--c-border-light)', marginBottom: 8,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ color: 'var(--c-text-muted)' }}>{field.icon}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, fontFamily: 'var(--font-display)' }}>{field.label}</span>
+              </div>
+              <span style={{ fontSize: 10, color: 'var(--c-text-muted)' }}>{field.normal}</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input value={field.value} onChange={(e) => field.onChange(e.target.value)} style={{
+                flex: 1, height: 44, borderRadius: 8, border: '1px solid var(--c-border)',
+                background: 'var(--c-surface)', padding: '0 12px',
+                fontSize: 20, fontWeight: 700, fontFamily: 'var(--font-mono)',
+                color: 'var(--c-text)', outline: 'none', textAlign: 'center',
+              }} />
+              <span style={{ fontSize: 14, color: 'var(--c-text-muted)', fontWeight: 500 }}>{field.unit}</span>
+            </div>
+          </div>
+        ))}
+
+        {/* AI Trend Insight */}
+        <div style={{
+          background: 'var(--c-ai-bg)', border: '1px solid var(--c-ai-border)',
+          borderRadius: 10, padding: '12px 14px', marginTop: 6, marginBottom: 14,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+            <span style={{ color: 'var(--c-accent)' }}>{Icons.ai(13)}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-ai-text)', fontFamily: 'var(--font-display)' }}>AI 趋势分析</span>
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--c-text)', lineHeight: 1.5 }}>
+            体温较昨日下降0.1°C，趋势平稳。血压较昨日略升，建议关注。
+          </div>
+        </div>
+
+        {/* Save Button */}
+        <button style={{
+          width: '100%', padding: '14px', borderRadius: 10, border: 'none',
+          background: 'var(--c-primary)', color: '#fff', fontSize: 15, fontWeight: 700,
+          cursor: 'pointer', fontFamily: 'var(--font-display)',
+          boxShadow: '0 4px 12px rgba(45,143,143,0.3)',
+        }}>保存并提交</button>
+      </div>
+    );
+  }
+
+  // --- M3: Mobile Rounds Recording ---
+  function MobileRounds() {
+    const [recording, setRecording] = useState(false);
+    const p = PATIENTS[0];
+    const aiNote = `【巡视记录 08:30】\n患者一般状态可，神志清楚，精神欠佳。\n主诉夜间睡眠差，双足仍有麻木感。\n查体：双足皮肤完整，皮温稍低，触觉减退。\n已遵医嘱执行晨间护理。\n已将睡眠问题报告医生。`;
+
+    return (
+      <div style={{ padding: '0 16px 80px', fontFamily: 'var(--font-body)', background: 'var(--c-surface)', minHeight: '100%' }}>
+        {/* Patient Header */}
+        <div style={{
+          padding: '14px', borderRadius: 12, background: 'var(--c-card)',
+          border: '1px solid var(--c-border-light)', marginBottom: 14,
+          display: 'flex', alignItems: 'center', gap: 10,
+        }}>
+          <div style={{
+            width: 40, height: 40, borderRadius: 10, background: 'var(--c-primary)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: '#fff', fontSize: 16, fontWeight: 800, fontFamily: 'var(--font-mono)',
+          }}>3</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-display)' }}>李明华</div>
+            <div style={{ fontSize: 12, color: 'var(--c-text-muted)' }}>68岁 · 男 · 2型糖尿病</div>
+          </div>
+          <Badge color="yellow">一级</Badge>
+        </div>
+
+        {/* Observation Tags */}
+        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 10, fontFamily: 'var(--font-display)' }}>观察项目</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
+          {['意识状态', '皮肤情况', '管道观察', '疼痛评估', '心理状态', '营养状况', '睡眠质量', '足部检查'].map((tag, i) => (
+            <span key={i} style={{
+              padding: '6px 12px', borderRadius: 999, fontSize: 12, cursor: 'pointer',
+              background: i < 3 ? 'var(--c-primary)' : 'var(--c-card)',
+              color: i < 3 ? '#fff' : 'var(--c-text-secondary)',
+              border: `1px solid ${i < 3 ? 'var(--c-primary)' : 'var(--c-border)'}`,
+              fontWeight: i < 3 ? 600 : 400,
+            }}>{tag}</span>
+          ))}
+        </div>
+
+        {/* Voice Recording */}
+        <div style={{
+          background: 'var(--c-card)', borderRadius: 12, padding: '20px',
+          border: '1px solid var(--c-border-light)', textAlign: 'center', marginBottom: 14,
+        }}>
+          <div onClick={() => setRecording(!recording)} style={{
+            width: 64, height: 64, borderRadius: '50%', margin: '0 auto 12px',
+            background: recording ? 'var(--c-danger)' : 'var(--c-primary)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: '#fff', cursor: 'pointer', boxShadow: recording
+              ? '0 0 0 8px rgba(192,74,58,0.15), 0 0 0 16px rgba(192,74,58,0.08)'
+              : '0 0 0 8px rgba(45,143,143,0.12), 0 0 0 16px rgba(45,143,143,0.06)',
+            animation: recording ? 'breathe 1.5s infinite' : 'none',
+            transition: 'all 0.3s',
+          }}>{Icons.mic(24)}</div>
+          {recording && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, height: 24, marginBottom: 8 }}>
+              {[0,1,2,3,4,5,6].map(i => (
+                <span key={i} style={{
+                  display: 'inline-block', width: 3, borderRadius: 2,
+                  background: 'var(--c-danger)', transformOrigin: 'bottom',
+                  animation: `waveform 0.8s infinite ease-in-out`, animationDelay: `${i * 0.08}s`,
+                  height: `${8 + i * 3}px`,
+                }} />
+              ))}
+            </div>
+          )}
+          <div style={{ fontSize: 13, color: recording ? 'var(--c-danger)' : 'var(--c-text-muted)', fontWeight: recording ? 600 : 400 }}>
+            {recording ? '正在录音，请描述患者情况...' : '点击开始语音录入'}
+          </div>
+        </div>
+
+        {/* AI Structured Note */}
+        <div style={{
+          border: '1.5px solid var(--c-ai-border)', borderRadius: 10,
+          padding: '14px', background: 'var(--c-ai-bg)', marginBottom: 14,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <span style={{ color: 'var(--c-accent)' }}>{Icons.ai(13)}</span>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--c-ai-text)', fontFamily: 'var(--font-display)' }}>AI 结构化记录</span>
+          </div>
+          <pre style={{
+            whiteSpace: 'pre-wrap', fontSize: 12, lineHeight: 1.6, color: 'var(--c-text)',
+            fontFamily: 'var(--font-body)', margin: 0, padding: '10px 12px',
+            background: 'var(--c-card)', borderRadius: 8, border: '1px solid var(--c-border-light)',
+          }}>{aiNote}</pre>
+          <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
+            <button style={{ flex: 1, padding: '9px', borderRadius: 8, border: 'none', background: 'var(--c-accent)', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>确认提交</button>
+            <button style={{ flex: 1, padding: '9px', borderRadius: 8, border: '1px solid var(--c-ai-border)', background: 'transparent', color: 'var(--c-ai-text)', fontSize: 12, cursor: 'pointer' }}>编辑修改</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  MAIN APP
+  // ═══════════════════════════════════════════════════════════════
+  function App() {
+    const hash = (typeof window !== 'undefined' ? window.location.hash.replace('#','') : '');
+    const initPlatform = hash.startsWith('mobile') ? 'mobile' : 'pc';
+    const initPcPage = hash.replace('pc-','').replace('mobile-','') || 'dashboard';
+    const initMobilePage = hash.replace('mobile-','') || 'dashboard';
+    const [platform, setPlatform] = useState(initPlatform);
+    const [pcPage, setPcPage] = useState(['dashboard','documentation','vitals','handoff'].includes(initPcPage) ? initPcPage : 'dashboard');
+    const [mobilePage, setMobilePage] = useState(['dashboard','vitals','rounds'].includes(initMobilePage) ? initMobilePage : 'dashboard');
+
+    const pcPageTitle = { dashboard: '护理工作台', documentation: '护理记录单', vitals: '生命体征管理', handoff: '智能交班' };
+    const mobilePageTitle = { dashboard: '今日工作台', vitals: '体征采集', rounds: '巡视记录' };
+
+    const renderPCPage = () => {
+      switch (pcPage) {
+        case 'dashboard': return <DashboardScreen />;
+        case 'documentation': return <DocumentationScreen />;
+        case 'vitals': return <VitalsScreen />;
+        case 'handoff': return <HandoffScreen />;
+        default: return <DashboardScreen />;
+      }
+    };
+
+    return (
+      <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--c-surface)' }}>
+        {/* Top Navigation Bar */}
+        <div style={{
+          height: 48, display: 'flex', alignItems: 'center', padding: '0 24px',
+          background: 'var(--c-card)', borderBottom: '1px solid var(--c-border-light)',
+          flexShrink: 0, gap: 16,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <div style={{
+              width: 28, height: 28, borderRadius: 7,
+              background: 'linear-gradient(135deg, var(--c-primary), #3AAFAF)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: '#fff', fontSize: 12, fontWeight: 800, fontFamily: 'var(--font-display)',
+            }}>慧</div>
+            <span style={{ fontSize: 15, fontWeight: 700, fontFamily: 'var(--font-display)', color: 'var(--c-text)' }}>慧护</span>
+            <span style={{ fontSize: 10, color: 'var(--c-text-muted)', letterSpacing: '0.05em', marginLeft: 4 }}>HUIHU · NURSING AI</span>
+          </div>
+
+          <div style={{ width: 1, height: 24, background: 'var(--c-border-light)', margin: '0 8px' }}></div>
+
+          {/* Platform Switcher */}
+          <div style={{ display: 'flex', borderRadius: 8, border: '1px solid var(--c-border)', overflow: 'hidden' }}>
+            <button onClick={() => setPlatform('pc')} style={{
+              padding: '6px 14px', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+              fontFamily: 'var(--font-display)',
+              background: platform === 'pc' ? 'var(--c-primary)' : 'transparent',
+              color: platform === 'pc' ? '#fff' : 'var(--c-text-secondary)',
+            }}>
+              PC 端
+            </button>
+            <button onClick={() => setPlatform('mobile')} style={{
+              padding: '6px 14px', border: 'none', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+              fontFamily: 'var(--font-display)',
+              background: platform === 'mobile' ? 'var(--c-primary)' : 'transparent',
+              color: platform === 'mobile' ? '#fff' : 'var(--c-text-secondary)',
+            }}>
+              移动端
+            </button>
+          </div>
+
+          {/* Sub-page tabs */}
+          {platform === 'pc' && (
+            <div style={{ display: 'flex', gap: 2, marginLeft: 8 }}>
+              {Object.entries(pcPageTitle).map(([key, title]) => (
+                <button key={key} onClick={() => setPcPage(key)} style={{
+                  padding: '6px 12px', borderRadius: 6, border: 'none', cursor: 'pointer',
+                  fontSize: 12, fontFamily: 'var(--font-display)',
+                  background: pcPage === key ? 'var(--c-primary-light)' : 'transparent',
+                  color: pcPage === key ? 'var(--c-primary-dark)' : 'var(--c-text-muted)',
+                  fontWeight: pcPage === key ? 600 : 400, transition: 'all 0.15s',
+                }}>{title}</button>
+              ))}
+            </div>
+          )}
+          {platform === 'mobile' && (
+            <div style={{ display: 'flex', gap: 2, marginLeft: 8 }}>
+              {Object.entries(mobilePageTitle).map(([key, title]) => (
+                <button key={key} onClick={() => setMobilePage(key)} style={{
+                  padding: '6px 12px', borderRadius: 6, border: 'none', cursor: 'pointer',
+                  fontSize: 12, fontFamily: 'var(--font-display)',
+                  background: mobilePage === key ? 'var(--c-primary-light)' : 'transparent',
+                  color: mobilePage === key ? 'var(--c-primary-dark)' : 'var(--c-text-muted)',
+                  fontWeight: mobilePage === key ? 600 : 400, transition: 'all 0.15s',
+                }}>{title}</button>
+              ))}
+            </div>
+          )}
+
+          <div style={{ flex: 1 }}></div>
+          <div style={{ fontSize: 11, color: 'var(--c-text-muted)' }}>设计稿 v1 · 温暖科技</div>
+        </div>
+
+        {/* Content Area */}
+        <div style={{ flex: 1, overflow: 'hidden', display: 'flex' }}>
+          {platform === 'pc' ? (
+            <>
+              <PCSidebar currentPage={pcPage} onNavigate={setPcPage} />
+              <div style={{ flex: 1, overflow: 'auto', padding: 20 }}>
+                {renderPCPage()}
+              </div>
+            </>
+          ) : (
+            <div style={{
+              flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'flex-start',
+              padding: '24px 0', overflow: 'auto', background: 'var(--c-surface-warm)',
+            }}>
+              {/* iPhone Frame */}
+              <div style={{
+                width: 393, flexShrink: 0,
+                background: '#000', borderRadius: 56, padding: 12,
+                boxShadow: '0 0 0 2px #1f2937, 0 25px 80px rgba(0,0,0,0.35)',
+              }}>
+                <div style={{
+                  borderRadius: 44, overflow: 'hidden', background: 'var(--c-surface)',
+                  position: 'relative', height: 852,
+                }}>
+                  {/* Dynamic Island */}
+                  <div style={{
+                    position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)',
+                    width: 124, height: 36, background: '#000', borderRadius: 999, zIndex: 30,
+                  }}></div>
+                  {/* Status Bar */}
+                  <div style={{
+                    position: 'absolute', top: 0, left: 0, right: 0, height: 54,
+                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    padding: '0 32px', fontSize: 15, fontWeight: 600, zIndex: 20,
+                    fontFamily: '-apple-system, "SF Pro Text", sans-serif',
+                  }}>
+                    <span>8:32</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 1.5, height: 11 }}>
+                        {[3, 5, 7, 10].map((h, i) => (
+                          <div key={i} style={{ width: 3, height: h, background: '#000', borderRadius: 1 }}></div>
+                        ))}
+                      </div>
+                      <svg width="15" height="11" viewBox="0 0 16 12" fill="none">
+                        <path d="M8 11.5a1 1 0 100-2 1 1 0 000 2z" fill="#000" />
+                        <path d="M3 7.5a7 7 0 0110 0" stroke="#000" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+                        <path d="M1 4.5a11 11 0 0114 0" stroke="#000" strokeWidth="1.3" fill="none" strokeLinecap="round" opacity="0.6" />
+                      </svg>
+                      <div style={{ width: 24, height: 11, border: '1.5px solid #000', borderRadius: 3, padding: 1, position: 'relative' }}>
+                        <div style={{ width: '85%', height: '100%', background: '#000', borderRadius: 1 }}></div>
+                        <div style={{ position: 'absolute', top: 3, right: -3, width: 2, height: 5, background: '#000', borderRadius: '0 1px 1px 0' }}></div>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Content Area */}
+                  <div style={{ position: 'absolute', top: 54, left: 0, right: 0, bottom: 34, overflow: 'auto' }}>
+                    {mobilePage === 'dashboard' && <MobileDashboard />}
+                    {mobilePage === 'vitals' && <MobileVitals />}
+                    {mobilePage === 'rounds' && <MobileRounds />}
+                  </div>
+                  {/* Home Indicator */}
+                  <div style={{
+                    position: 'absolute', bottom: 10, left: '50%', transform: 'translateX(-50%)',
+                    width: 140, height: 5, background: 'rgba(0,0,0,0.2)', borderRadius: 999, zIndex: 10,
+                  }}></div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ─── Mount ───────────────────────────────────────────────────
+  const root = ReactDOM.createRoot(document.getElementById('root'));
+  root.render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI护理文书系统 2036 · 交互原型</title>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; overflow: hidden; }
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #F0F2F5;
+      color: #1A1A2E;
+      font-size: 14px;
+    }
+    #root { height: 100vh; display: flex; flex-direction: column; }
+
+    /* 顶部状态栏 */
+    .top-bar {
+      height: 48px;
+      background: linear-gradient(135deg, #0D1B2A 0%, #1B2A4A 100%);
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    .top-bar .logo {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-right: 24px;
+      white-space: nowrap;
+    }
+    .top-bar .logo span { color: #4A9EFF; }
+    .top-bar .patient-info {
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+      flex: 1;
+    }
+    .top-bar .nurse-info {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .top-bar .ai-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #52C41A;
+      background: rgba(82,196,26,0.15);
+      padding: 3px 10px;
+      border-radius: 10px;
+    }
+    .top-bar .ai-dot {
+      width: 6px; height: 6px;
+      background: #52C41A;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* 主体布局 */
+    .main-layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* 左侧导航 */
+    .side-nav {
+      width: 220px;
+      background: #FFF;
+      border-right: 1px solid #E8ECF0;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+    .nav-section-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #999;
+      padding: 16px 16px 6px;
+      font-weight: 600;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+      user-select: none;
+    }
+    .nav-item:hover { background: #F5F7FA; color: #333; }
+    .nav-item.active {
+      background: #F0F7FF;
+      color: #4A9EFF;
+      border-left-color: #4A9EFF;
+      font-weight: 600;
+    }
+    .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+    .nav-item .badge {
+      margin-left: auto;
+      background: #FF6B6B;
+      color: #FFF;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+    .nav-item .badge.green { background: #52C41A; }
+    .nav-item .badge.orange { background: #FF8C42; }
+
+    /* 主内容区 */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0;
+      background: #F0F2F5;
+    }
+
+    /* 通用卡片 */
+    .card {
+      background: #FFF;
+      border-radius: 8px;
+      border: 1px solid #E8ECF0;
+      margin: 16px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid #E8ECF0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1A1A2E;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-body { padding: 16px 20px; }
+
+    /* 按钮 */
+    .btn {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid #D0D5DD;
+      background: #FFF;
+      font-size: 13px;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { background: #F5F7FA; border-color: #4A9EFF; color: #4A9EFF; }
+    .btn.primary { background: #4A9EFF; color: #FFF; border-color: #4A9EFF; }
+    .btn.primary:hover { background: #3A8EEF; }
+    .btn.ai { background: #FFF8F0; color: #FF8C42; border-color: #FFD8A8; }
+    .btn.ai:hover { background: #FF8C42; color: #FFF; }
+
+    /* 表格 */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 8px 12px;
+      background: #F8FAFC;
+      color: #666;
+      font-weight: 600;
+      border-bottom: 1px solid #E8ECF0;
+      font-size: 12px;
+    }
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #F0F2F5;
+      color: #333;
+    }
+    .data-table tr:hover td { background: #FAFBFC; }
+
+    /* 状态标签 */
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .tag.green { background: #F0FFF4; color: #52C41A; }
+    .tag.orange { background: #FFF8F0; color: #FF8C42; }
+    .tag.red { background: #FFF2F0; color: #FF6B6B; }
+    .tag.blue { background: #F0F7FF; color: #4A9EFF; }
+    .tag.gray { background: #F5F5F5; color: #999; }
+
+    /* 风险指示灯 */
+    .risk-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .risk-dot.green { background: #52C41A; }
+    .risk-dot.orange { background: #FF8C42; }
+    .risk-dot.red { background: #FF6B6B; }
+
+    /* AI 元素样式 */
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #FF8C42;
+      background: #FFF8F0;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .ai-highlight {
+      background: #FFF8F0;
+      border-left: 3px solid #FF8C42;
+      padding: 8px 12px;
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      margin: 8px 0;
+    }
+
+    /* 滚动条 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D0D5DD; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ============================================================
+    // Mock 数据
+    // ============================================================
+    const patients = [
+      { id: 1, bed: '301-1', name: '王秀兰', age: 68, gender: '女', diag: '股骨骨折术后', days: 3, risk: 'green', temp: '36.5', bp: '125/78', glucose: null, notes: '术后恢复良好，今日拆线' },
+      { id: 2, bed: '301-2', name: '李明德', age: 72, gender: '男', diag: '2型糖尿病', days: 12, risk: 'orange', temp: '36.8', bp: '138/85', glucose: '8.2', notes: '血糖控制欠佳，需加强监测' },
+      { id: 3, bed: '301-3', name: '赵国华', age: 55, gender: '男', diag: '胆囊切除术后', days: 2, risk: 'red', temp: '38.2', bp: '130/82', glucose: null, notes: '术后发热，白细胞升高，已通知医师' },
+      { id: 4, bed: '302-1', name: '陈美云', age: 45, gender: '女', diag: '肺炎', days: 5, risk: 'green', temp: '37.0', bp: '120/75', glucose: null, notes: '抗生素治疗中，症状好转' },
+      { id: 5, bed: '302-2', name: '孙建国', age: 80, gender: '男', diag: '高血压III级', days: 20, risk: 'orange', temp: '36.7', bp: '155/92', glucose: '6.8', notes: '血压波动，调整用药中' },
+      { id: 6, bed: '302-3', name: '周芳', age: 38, gender: '女', diag: '剖腹产术后', days: 4, risk: 'green', temp: '36.8', bp: '118/72', glucose: null, notes: '术后恢复良好，明日出院' },
+      { id: 7, bed: '303-1', name: '吴大海', age: 62, gender: '男', diag: 'COPD急性加重', days: 8, risk: 'orange', temp: '37.5', bp: '135/80', glucose: null, notes: '氧疗中，呼吸功能锻炼' },
+      { id: 8, bed: '303-2', name: '黄丽萍', age: 29, gender: '女', diag: '急性阑尾炎术后', days: 1, risk: 'green', temp: '36.6', bp: '110/68', glucose: null, notes: '术后第一天，生命体征平稳' },
+    ];
+
+    // 今日待办
+    const tasks = [
+      { id: 1, patient: '王秀兰', action: '拆线', time: '10:00', done: false },
+      { id: 2, patient: '李明德', action: '测餐后2h血糖', time: '13:00', done: false },
+      { id: 3, patient: '赵国华', action: '复测体温', time: '立即', done: false },
+      { id: 4, patient: '陈美云', action: '更换抗生素点滴', time: '14:00', done: true },
+      { id: 5, patient: '周芳', action: '出院宣教', time: '15:00', done: false },
+    ];
+
+    // 护理记录 mock
+    const nursingRecords = [
+      { time: '08:00', patient: '王秀兰', type: '生命体征', content: 'T 36.5°C, P 78次/分, R 18次/分, BP 125/78mmHg', ai: false },
+      { time: '08:15', patient: '王秀兰', type: '切口观察', content: '切口愈合良好，无红肿渗出，周围皮肤正常', ai: true },
+      { time: '08:30', patient: '赵国华', type: '体温监测', content: 'T 38.2°C，嘱物理降温，告知主治医师', ai: false },
+      { time: '09:00', patient: '李明德', type: '血糖监测', content: '早餐后2h血糖 8.2mmol/L，偏高，建议调整饮食', ai: true },
+    ];
+
+    // 体温单数据（模拟7天）
+    const tempData = [
+      { day: '04-24', am: 36.5, pm: 36.8 },
+      { day: '04-25', am: 36.7, pm: 37.0 },
+      { day: '04-26', am: 36.8, pm: 36.9 },
+      { day: '04-27', am: 36.6, pm: 36.7 },
+      { day: '04-28', am: 36.5, pm: 36.8 },
+      { day: '04-29', am: 36.4, pm: 36.6 },
+      { day: '04-30', am: 36.5, pm: null },
+    ];
+
+    // 执行单数据
+    const execList = [
+      { id: 1, patient: '王秀兰', item: '拆线', type: '治疗', time: '10:00', status: 'pending', ai: false },
+      { id: 2, patient: '李明德', item: '测血糖(餐后2h)', type: '监测', time: '13:00', status: 'pending', ai: true },
+      { id: 3, patient: '赵国华', item: '物理降温', type: '护理', time: '立即', status: 'processing', ai: false },
+      { id: 4, patient: '陈美云', item: '头孢曲松 2g ivgtt', type: '用药', time: '14:00', status: 'done', ai: false },
+      { id: 5, patient: '周芳', item: '出院指导', type: '宣教', time: '15:00', status: 'pending', ai: true },
+      { id: 6, patient: '孙建国', item: '测血压', type: '监测', time: '每日', status: 'pending', ai: false },
+    ];
+
+    // 护理计划数据
+    const carePlans = [
+      { id: 1, patient: '王秀兰', problem: '疼痛（术后切口）', goal: '患者疼痛评分≤3分', intervention: '按时评估疼痛，必要时予止痛处理', status: 'active', ai: true },
+      { id: 2, patient: '李明德', problem: '血糖失控', goal: '空腹血糖≤7.0mmol/L', intervention: '监测血糖qid，饮食指导，运动指导', status: 'active', ai: true },
+      { id: 3, patient: '赵国华', problem: '发热（术后感染？）', goal: '体温恢复正常', intervention: '监测体温q4h，物理降温，抗感染治疗观察', status: 'active', ai: false },
+      { id: 4, patient: '陈美云', problem: '气体交换受损（肺炎）', goal: '氧饱和度≥95%', intervention: '氧疗，鼓励深呼吸，有效咳嗽排痰', status: 'active', ai: true },
+    ];
+
+    // 健康宣教数据
+    const educationList = [
+      { id: 1, patient: '王秀兰', topic: '术后康复锻炼指导', content: '指导患者进行股四头肌等长收缩练习，每日3次，每次10分钟。避免剧烈活动。', delivered: true, ai: true },
+      { id: 2, patient: '李明德', topic: '糖尿病饮食管理', content: '控制总热量，减少精制糖摄入，增加膳食纤维，定时定量进餐。', delivered: false, ai: true },
+      { id: 3, patient: '周芳', topic: '出院后自我护理', content: '保持切口清洁干燥，避免提重物>5kg，术后6周复查。异常情况及时就诊。', delivered: false, ai: true },
+      { id: 4, patient: '陈美云', topic: '肺炎康复期注意事项', content: '继续深呼吸锻炼，适当活动，避免受凉，定期复查胸片。', delivered: true, ai: false },
+    ];
+
+    // ============================================================
+    // 组件：顶部状态栏
+    // ============================================================
+    function TopBar() {
+      const [time, setTime] = useState(new Date());
+      useEffect(() => {
+        const t = setInterval(() => setTime(new Date()), 30000);
+        return () => clearInterval(t);
+      }, []);
+      const timeStr = time.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = time.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+      return (
+        <div className="top-bar">
+          <div className="logo">🏥 <span>CareAI</span> 护理文书系统</div>
+          <div className="patient-info">
+            内科病房 · {dateStr} {timeStr} · 早班
+          </div>
+          <div className="nurse-info">
+            <div className="ai-status">
+              <div className="ai-dot"></div>
+              AI 助手在线
+            </div>
+            <span>护士：张莉</span>
+            <span>|</span>
+            <span>负责 8 位患者</span>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 界面1：今日总览 Dashboard
+    // ============================================================
+    function DashboardView() {
+      const riskCounts = { green: 0, orange: 0, red: 0 };
+      patients.forEach(p => riskCounts[p.risk]++);
+
+      return (
+        <div style={{padding: 16}}>
+          {/* 统计卡片 */}
+          <div style={{display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16, marginBottom: 16}}>
+            <div className="card" style={{margin: 0}}>
+              <div className="card-body" style={{display: 'flex', alignItems: 'center', gap: 16}}>
+                <div style={{fontSize: 32, color: '#4A9EFF'}}>👥</div>
+                <div>
+                  <div style={{fontSize: 24, fontWeight: 700}}>8</div>
+                  <div style={{fontSize: 12, color: '#999'}}>在院患者</div>
+                </div>
+              </div>
+            </div>
+            <div className="card" style={{margin: 0}}>
+              <div className="card-body" style={{display: 'flex', alignItems: 'center', gap: 16}}>
+                <div style={{fontSize: 32}}>🟢</div>
+                <div>
+                  <div style={{fontSize: 24, fontWeight: 700, color: '#52C41A'}}>{riskCounts.green}</div>
+                  <div style={{fontSize: 12, color: '#999'}}>低风险</div>
+                </div>
+              </div>
+            </div>
+            <div className="card" style={{margin: 0}}>
+              <div className="card-body" style={{display: 'flex', alignItems: 'center', gap: 16}}>
+                <div style={{fontSize: 32}}>🟡</div>
+                <div>
+                  <div style={{fontSize: 24, fontWeight: 700, color: '#FF8C42'}}>{riskCounts.orange}</div>
+                  <div style={{fontSize: 12, color: '#999'}}>中风险</div>
+                </div>
+              </div>
+            </div>
+            <div className="card" style={{margin: 0}}>
+              <div className="card-body" style={{display: 'flex', alignItems: 'center', gap: 16}}>
+                <div style={{fontSize: 32}}>🔴</div>
+                <div>
+                  <div style={{fontSize: 24, fontWeight: 700, color: '#FF6B6B'}}>{riskCounts.red}</div>
+                  <div style={{fontSize: 12, color: '#999'}}>高风险</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{display: 'grid', gridTemplateColumns: '1fr 320px', gap: 16}}>
+            {/* 左侧：患者列表 */}
+            <div className="card">
+              <div className="card-header">
+                AI 智能患者总览
+                <span style={{fontSize: 12, fontWeight: 400, color: '#999'}}>点击患者查看详情</span>
+              </div>
+              <div className="card-body" style={{padding: 0}}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>风险</th>
+                      <th>床号</th>
+                      <th>姓名</th>
+                      <th>诊断</th>
+                      <th>住院天数</th>
+                      <th>最新体温</th>
+                      <th>AI 提示</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {patients.map(p => (
+                      <tr key={p.id} style={{cursor: 'pointer'}}>
+                        <td><div className={`risk-dot ${p.risk}`}></div></td>
+                        <td style={{fontWeight: 600}}>{p.bed}</td>
+                        <td>{p.name} {p.gender} {p.age}岁</td>
+                        <td>{p.diag}</td>
+                        <td>第{p.days}天</td>
+                        <td style={{color: p.temp > '37.5' ? '#FF6B6B' : '#333'}}>{p.temp}°C</td>
+                        <td>
+                          {p.risk === 'red' && <span className="ai-badge">⚠ AI 预警</span>}
+                          {p.risk === 'orange' && <span className="ai-badge">⚡ 需关注</span>}
+                          {p.risk === 'green' && p.notes && <span style={{fontSize: 12, color: '#999'}}>{p.notes}</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* 右侧：今日待办 + AI 建议 */}
+            <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
+              <div className="card" style={{margin: 0}}>
+                <div className="card-header">今日待办</div>
+                <div className="card-body">
+                  {tasks.map(t => (
+                    <div key={t.id} style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, opacity: t.done ? 0.5 : 1}}>
+                      <div style={{
+                        width: 18, height: 18, borderRadius: 4,
+                        border: t.done ? 'none' : '2px solid #D0D5DD',
+                        background: t.done ? '#52C41A' : 'transparent',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        color: '#FFF', fontSize: 11
+                      }}>{t.done ? '✓' : ''}</div>
+                      <span style={{flex: 1, fontSize: 13}}>{t.patient} · {t.action}</span>
+                      <span className="tag orange">{t.time}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="card" style={{margin: 0, borderColor: '#FFD8A8'}}>
+                <div className="card-header" style={{background: '#FFF8F0', borderBottomColor: '#FFD8A8'}}>
+                  <span style={{color: '#FF8C42'}}>🤖 AI 今日建议</span>
+                </div>
+                <div className="card-body" style={{fontSize: 13, lineHeight: 1.8}}>
+                  <div style={{marginBottom: 8}}>
+                    <span className="ai-badge">重点</span> 7床赵国华术后发热，建议：
+                  </div>
+                  <div style={{paddingLeft: 12, color: '#666'}}>
+                    · 每4小时复测体温<br/>
+                    · 观察切口有无红肿渗出<br/>
+                    · 遵医嘱使用抗生素
+                  </div>
+                  <div style={{marginTop: 12, marginBottom: 8}}>
+                    <span className="ai-badge">提醒</span> 5床李明德血糖偏高：
+                  </div>
+                  <div style={{paddingLeft: 12, color: '#666'}}>
+                    · 建议午餐后2h复测<br/>
+                    · 加强饮食宣教
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 界面2：AI 记录界面（核心）
+    // ============================================================
+    function AIRecordView() {
+      const [recording, setRecording] = useState(false);
+      const [nurseInput, setNurseInput] = useState('');
+      const [aiOutput, setAiOutput] = useState('');
+      const [showAI, setShowAI] = useState(true);
+
+      const aiSuggestions = [
+        '患者术后第3天，一般情况良好。',
+        '切口愈合良好，无红肿及渗出。',
+        '嘱患者适当床上活动，预防深静脉血栓。',
+        '明日拆线，已告知患者注意事项。',
+      ];
+
+      return (
+        <div style={{padding: 16, display: 'grid', gridTemplateColumns: '1fr 360px', gap: 16, height: 'calc(100vh - 48px - 32px)'}}>
+          {/* 左侧：患者选择 + 记录区 */}
+          <div style={{display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden'}}>
+            {/* 患者选择 */}
+            <div className="card" style={{margin: 0, flexShrink: 0}}>
+              <div className="card-header">
+                选择患者
+                <div style={{display: 'flex', gap: 8}}>
+                  <input type="text" placeholder="搜索患者..." style={{
+                    padding: '4px 10px', borderRadius: 6, border: '1px solid #D0D5DD',
+                    fontSize: 13, width: 160
+                  }} />
+                </div>
+              </div>
+              <div className="card-body" style={{display: 'flex', gap: 8, flexWrap: 'wrap', padding: '12px 20px'}}>
+                {patients.slice(0, 6).map(p => (
+                  <div key={p.id} style={{
+                    padding: '6px 12px', borderRadius: 6,
+                    border: '1px solid #E8ECF0',
+                    fontSize: 13, cursor: 'pointer',
+                    background: p.id === 1 ? '#F0F7FF' : '#FFF',
+                    borderColor: p.id === 1 ? '#4A9EFF' : '#E8ECF0',
+                  }}>
+                    {p.bed} {p.name}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* AI 实时记录区 */}
+            <div className="card" style={{margin: 0, flex: 1, display: 'flex', flexDirection: 'column'}}>
+              <div className="card-header" style={{background: showAI ? '#FFF8F0' : '#F8FAFC', borderBottomColor: showAI ? '#FFD8A8' : '#E8ECF0'}}>
+                <span style={{color: showAI ? '#FF8C42' : '#333'}}>
+                  {showAI ? '🤖 AI 智能记录中' : '📝 护理记录'}
+                </span>
+                <div style={{display: 'flex', gap: 8}}>
+                  <button className={`btn ${recording ? 'primary' : ''}`} onClick={() => setRecording(!recording)}
+                    style={recording ? {background: '#FF6B6B', borderColor: '#FF6B6B'} : {}}>
+                    {recording ? '⏹ 停止录音' : '⏺ 开始录音'}
+                  </button>
+                  <button className="btn ai" onClick={() => setShowAI(!showAI)}>
+                    {showAI ? '隐藏AI' : '显示AI'}
+                  </button>
+                </div>
+              </div>
+              <div className="card-body" style={{flex: 1, overflowY: 'auto', fontSize: 13, lineHeight: 1.8}}>
+                <div style={{marginBottom: 16}}>
+                  <div style={{fontSize: 11, color: '#999', marginBottom: 4}}>护士语音输入：</div>
+                  <div style={{background: '#F8FAFC', padding: 12, borderRadius: 8, border: '1px solid #E8ECF0'}}>
+                    患者今日精神状态良好，切口愈合良好，无红肿渗出。嘱患者适当活动，明日拆线，已告知注意事项。
+                  </div>
+                </div>
+
+                {showAI && (
+                  <div>
+                    <div style={{fontSize: 11, color: '#FF8C42', marginBottom: 4, fontWeight: 600}}>🤖 AI 结构化输出：</div>
+                    <div style={{background: '#FFF8F0', padding: 16, borderRadius: 8, border: '1px solid #FFD8A8'}}>
+                      <div style={{fontWeight: 600, marginBottom: 8, color: '#FF8C42'}}>【护理记录 · 2026-04-30 09:15】</div>
+                      <div><strong>患者：</strong>王秀兰（301-1）</div>
+                      <div><strong>生命体征：</strong>T 36.5°C, P 78次/分, R 18次/分, BP 125/78mmHg</div>
+                      <div><strong>一般情况：</strong>精神状态良好</div>
+                      <div><strong>切口情况：</strong>愈合良好，无红肿及渗出</div>
+                      <div><strong>护理措施：</strong>嘱适当床上活动，预防DVT</div>
+                      <div><strong>计划：</strong>明日拆线，已告知注意事项</div>
+                      <div style={{marginTop: 12, paddingTop: 12, borderTop: '1px solid #FFD8A8', fontSize: 12, color: '#FF8C42'}}>
+                        ⚡ AI建议补充：深静脉血栓风险评估（Caprini评分）
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* 右侧：今日记录列表 + 快捷指令 */}
+          <div style={{display: 'flex', flexDirection: 'column', gap: 16, overflow: 'hidden'}}>
+            <div className="card" style={{margin: 0, flex: 1, display: 'flex', flexDirection: 'column'}}>
+              <div className="card-header">今日记录</div>
+              <div className="card-body" style={{flex: 1, overflowY: 'auto', padding: 0}}>
+                {nursingRecords.map((r, i) => (
+                  <div key={i} style={{padding: '10px 20px', borderBottom: '1px solid #F0F2F5', fontSize: 13}}>
+                    <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4}}>
+                      <span style={{fontSize: 11, color: '#999'}}>{r.time}</span>
+                      {r.ai && <span className="ai-badge">AI</span>}
+                      <span className="tag blue">{r.type}</span>
+                    </div>
+                    <div style={{color: '#333'}}>{r.content}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card" style={{margin: 0, flexShrink: 0}}>
+              <div className="card-header">快捷语音指令</div>
+              <div className="card-body" style={{display: 'flex', flexWrap: 'wrap', gap: 8}}>
+                {['记录生命体征', '记录用药情况', '记录切口情况', '生成交班摘要', '评估疼痛', '记录出入量'].map(cmd => (
+                  <button key={cmd} className="btn" style={{fontSize: 12}}>{cmd}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 界面3：智能质控面板
+    // ============================================================
+    function QualityCheckView() {
+      const checks = [
+        { item: '生命体征记录', status: 'pass', detail: '所有患者今日生命体征已记录' },
+        { item: '用药记录', status: 'pass', detail: '所有用药执行已记录' },
+        { item: '术后护理记录', status: 'fail', detail: '3床王秀兰缺少"深静脉血栓预防"记录', patient: '王秀兰' },
+        { item: '交班记录', status: 'pass', detail: '所有患者交班记录已生成' },
+        { item: '体温记录', status: 'warn', detail: '7床赵国华体温异常，需复核并记录处理', patient: '赵国华' },
+        { item: '血糖监测记录', status: 'warn', detail: '5床李明德血糖偏高，建议增加监测频次', patient: '李明德' },
+        { item: '健康宣教记录', status: 'fail', detail: '6床周芳出院宣教未记录', patient: '周芳' },
+        { item: '护理计划', status: 'pass', detail: '所有活跃护理计划已更新' },
+      ];
+      const passCount = checks.filter(c => c.status === 'pass').length;
+      const score = Math.round(passCount / checks.length * 100);
+
+      return (
+        <div style={{padding: 16}}>
+          <div style={{display: 'grid', gridTemplateColumns: '280px 1fr', gap: 16}}>
+            {/* 左侧：评分 + 总览 */}
+            <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
+              <div className="card" style={{margin: 0}}>
+                <div className="card-header">文书完整度评分</div>
+                <div className="card-body" style={{textAlign: 'center'}}>
+                  <div style={{
+                    width: 120, height: 120, borderRadius: '50%',
+                    background: `conic-gradient(#52C41A ${score}%, #F0F2F5 ${score}%)`,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    margin: '0 auto 12px', position: 'relative'
+                  }}>
+                    <div style={{background: '#FFF', width: 90, height: 90, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, fontWeight: 700, color: score > 70 ? '#52C41A' : '#FF8C42'}}>
+                      {score}
+                    </div>
+                  </div>
+                  <div style={{fontSize: 13, color: '#666'}}>
+                    {score >= 90 ? '优秀，继续保持' : score >= 70 ? '良好，有提升空间' : '需改进'}
+                  </div>
+                </div>
+              </div>
+
+              <div className="card" style={{margin: 0}}>
+                <div className="card-header">统计</div>
+                <div className="card-body" style={{fontSize: 13}}>
+                  <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 8}}>
+                    <span>✅ 通过</span><span style={{fontWeight: 600, color: '#52C41A'}}>{checks.filter(c=>c.status==='pass').length}项</span>
+                  </div>
+                  <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 8}}>
+                    <span>⚠️ 警告</span><span style={{fontWeight: 600, color: '#FF8C42'}}>{checks.filter(c=>c.status==='warn').length}项</span>
+                  </div>
+                  <div style={{display: 'flex', justifyContent: 'space-between'}}>
+                    <span>❌ 未通过</span><span style={{fontWeight: 600, color: '#FF6B6B'}}>{checks.filter(c=>c.status==='fail').length}项</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 右侧：检查详情 */}
+            <div className="card" style={{margin: 0}}>
+              <div className="card-header">
+                AI 实时质控检查清单
+                <button className="btn ai">🔄 重新检查</button>
+              </div>
+              <div className="card-body" style={{padding: 0}}>
+                {checks.map((c, i) => (
+                  <div key={i} style={{
+                    display: 'flex', alignItems: 'center', gap: 12,
+                    padding: '12px 20px', borderBottom: '1px solid #F0F2F5',
+                    background: c.status === 'fail' ? '#FFF8F8' : c.status === 'warn' ? '#FFFBF0' : '#FFF'
+                  }}>
+                    <div style={{
+                      width: 24, height: 24, borderRadius: 6,
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      fontSize: 14,
+                      background: c.status === 'pass' ? '#F0FFF4' : c.status === 'warn' ? '#FFF8F0' : '#FFF2F0',
+                    }}>
+                      {c.status === 'pass' ? '✅' : c.status === 'warn' ? '⚠️' : '❌'}
+                    </div>
+                    <div style={{flex: 1}}>
+                      <div style={{fontWeight: 600, fontSize: 13}}>{c.item}</div>
+                      <div style={{fontSize: 12, color: '#666'}}>{c.detail}</div>
+                    </div>
+                    {c.patient && (
+                      <button className="btn" style={{fontSize: 12}}>去补充 →</button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 界面4：AI 交班报告
+    // ============================================================
+    function HandoverView() {
+      return (
+        <div style={{padding: 16, display: 'grid', gridTemplateColumns: '1fr 320px', gap: 16}}>
+          <div className="card" style={{margin: 0}}>
+            <div className="card-header" style={{background: '#FFF5F5', borderBottomColor: '#FFD8D8'}}>
+              <span style={{color: '#FF6B6B'}}>📋 AI 交班报告</span>
+              <div style={{display: 'flex', gap: 8}}>
+                <button className="btn primary">📤 发送交班</button>
+                <button className="btn">🖨️ 打印</button>
+              </div>
+            </div>
+            <div className="card-body" style={{fontSize: 13, lineHeight: 1.8}}>
+              <div style={{marginBottom: 16, padding: 12, background: '#F8FAFC', borderRadius: 8}}>
+                <strong>交班信息：</strong>2026-04-30 早班 → 中班 &nbsp;|&nbsp; 交班人：张莉 &nbsp;|&nbsp; 接班人：刘芳
+              </div>
+
+              <div style={{fontWeight: 600, color: '#FF6B6B', marginBottom: 8}}>⚠️ 重点关注患者（3人）</div>
+              <div style={{marginBottom: 16, paddingLeft: 12}}>
+                <div style={{marginBottom: 8}}>
+                  <strong>1. 301-1 王秀兰（68岁，股骨骨折术后）</strong><br/>
+                  术后第3天，恢复良好。体温正常，切口愈合好。明日拆线，已告知注意事项。<br/>
+                  <span style={{color: '#52C41A'}}>✅ 无特殊注意事项</span>
+                </div>
+                <div style={{marginBottom: 8}}>
+                  <strong>2. 301-2 李明德（72岁，2型糖尿病）</strong><br/>
+                  今日早餐后2h血糖8.2mmol/L，偏高。已嘱控制饮食，建议午餐后复测。<br/>
+                  <span style={{color: '#FF8C42'}}>⚠️ 需关注午餐后血糖</span>
+                </div>
+                <div style={{marginBottom: 8}}>
+                  <strong>3. 301-3 赵国华（55岁，胆囊切除术后）</strong><br/>
+                  ⚠️ 术后发热 T 38.2°C，白细胞升高。已通知主治医师，等待处理意见。物理降温中。<br/>
+                  <span style={{color: '#FF6B6B'}}>🔴 高风险，需重点交接</span>
+                </div>
+              </div>
+
+              <div style={{fontWeight: 600, color: '#52C41A', marginBottom: 8}}>✅ 常规患者（5人）</div>
+              <div style={{paddingLeft: 12, color: '#666'}}>
+                302-1 陈美云（肺炎）、302-2 孙建国（高血压）、302-3 周芳（剖腹产术后）、303-1 吴大海（COPD）、303-2 黄丽萍（阑尾炎术后）<br/>
+                以上患者情况稳定，无特殊。
+              </div>
+
+              <div className="ai-highlight" style={{marginTop: 16}}>
+                <div style={{fontWeight: 600, marginBottom: 4, color: '#FF8C42'}}>🤖 AI 识别的交班变化（对比上交班）</div>
+                · 新增：7床赵国华术后发热（本班新发）<br/>
+                · 改善：5床李明德血糖较上交班下降1.2mmol/L（仍需关注）<br/>
+                · 已完成：3床王秀兰今日拆线完成
+              </div>
+            </div>
+          </div>
+
+          {/* 右侧：快捷操作 */}
+          <div style={{display: 'flex', flexDirection: 'column', gap: 16}}>
+            <div className="card" style={{margin: 0}}>
+              <div className="card-header">语音修改</div>
+              <div className="card-body">
+                <div style={{fontSize: 12, color: '#666', marginBottom: 12}}>点击录音，说出要修改的内容：</div>
+                <button className="btn" style={{width: '100%', justifyContent: 'center', padding: '10px 0'}}>
+                  🎤 按住说话修改交班内容
+                </button>
+              </div>
+            </div>
+            <div className="card" style={{margin: 0}}>
+              <div className="card-header">历史交班</div>
+              <div className="card-body" style={{fontSize: 13}}>
+                {['2026-04-29 中班→夜班', '2026-04-29 早班→中班', '2026-04-28 夜班→早班'].map(h => (
+                  <div key={h} style={{padding: '6px 0', borderBottom: '1px solid #F0F2F5', cursor: 'pointer', color: '#4A9EFF'}}>
+                    {h} →
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 界面5：健康宣教
+    // ============================================================
+    function EducationView() {
+      return (
+        <div style={{padding: 16}}>
+          <div style={{display: 'grid', gridTemplateColumns: '1fr 360px', gap: 16}}>
+            <div className="card" style={{margin: 0}}>
+              <div className="card-header">
+                健康宣教记录
+                <div style={{display: 'flex', gap: 8}}>
+                  <button className="btn ai">🤖 AI 生成宣教</button>
+                  <button className="btn primary">+ 新增</button>
+                </div>
+              </div>
+              <div className="card-body" style={{padding: 0}}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>患者</th>
+                      <th>宣教主题</th>
+                      <th>内容摘要</th>
+                      <th>状态</th>
+                      <th>AI</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {educationList.map(e => (
+                      <tr key={e.id}>
+                        <td style={{fontWeight: 600}}>{e.patient}</td>
+                        <td>{e.topic}</td>
+                        <td style={{maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
+                          {e.content}
+                        </td>
+                        <td>{e.delivered ? <span className="tag green">已送达</span> : <span className="tag orange">待宣教</span>}</td>
+                        <td>{e.ai && <span className="ai-badge">AI</span>}</td>
+                        <td><button className="btn" style={{fontSize: 12}}>查看</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* 右侧：AI 宣教生成器 */}
+            <div className="card" style={{margin: 0}}>
+              <div className="card-header" style={{background: '#FFF8F0', borderBottomColor: '#FFD8A8'}}>
+                <span style={{color: '#FF8C42'}}>🤖 AI 宣教内容生成</span>
+              </div>
+              <div className="card-body" style={{fontSize: 13, lineHeight: 1.8}}>
+                <div style={{marginBottom: 12}}>
+                  <div style={{fontSize: 12, color: '#999', marginBottom: 4}}>选择患者：</div>
+                  <select style={{padding: '6px 12px', borderRadius: 6, border: '1px solid #D0D5DD', fontSize: 13, width: '100%'}}>
+                    <option>301-2 李明德（糖尿病）</option>
+                    <option>302-3 周芳（剖腹产术后）</option>
+                  </select>
+                </div>
+                <div style={{marginBottom: 12}}>
+                  <div style={{fontSize: 12, color: '#999', marginBottom: 4}}>宣教主题：</div>
+                  <div style={{display: 'flex', gap: 8, flexWrap: 'wrap'}}>
+                    {['用药指导', '饮食管理', '康复锻炼', '出院指导', '疾病知识'].map(t => (
+                      <div key={t} style={{padding: '4px 10px', borderRadius: 6, border: '1px solid #D0D5DD', fontSize: 12, cursor: 'pointer'}}>{t}</div>
+                    ))}
+                  </div>
+                </div>
+                <button className="btn ai" style={{width: '100%', justifyContent: 'center'}}>⚡ 生成宣教内容</button>
+                <div style={{marginTop: 16, padding: 12, background: '#F8FAFC', borderRadius: 8, border: '1px solid #E8ECF0', fontSize: 12, color: '#666'}}>
+                  AI 将根据患者诊断、病情、阅读水平自动生成个性化宣教内容...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 界面6：执行单
+    // ============================================================
+    function ExecListView() {
+      return (
+        <div style={{padding: 16}}>
+          <div className="card" style={{margin: 0}}>
+            <div className="card-header">
+              执行单管理
+              <div style={{display: 'flex', gap: 8}}>
+                <select style={{padding: '4px 8px', borderRadius: 6, border: '1px solid #D0D5DD', fontSize: 12}}>
+                  <option>全部类型</option>
+                  <option>治疗</option>
+                  <option>监测</option>
+                  <option>用药</option>
+                  <option>护理</option>
+                  <option>宣教</option>
+                </select>
+                <button className="btn primary">+ 新增执行项</button>
+              </div>
+            </div>
+            <div className="card-body" style={{padding: 0}}>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>状态</th>
+                    <th>患者</th>
+                    <th>执行项目</th>
+                    <th>类型</th>
+                    <th>计划时间</th>
+                    <th>AI建议</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {execList.map(e => (
+                    <tr key={e.id}>
+                      <td>
+                        {e.status === 'done' && <span className="tag green">已完成</span>}
+                        {e.status === 'processing' && <span className="tag orange">执行中</span>}
+                        {e.status === 'pending' && <span className="tag gray">待执行</span>}
+                      </td>
+                      <td style={{fontWeight: 600}}>{e.patient}</td>
+                      <td>{e.item}</td>
+                      <td><span className="tag blue">{e.type}</span></td>
+                      <td>{e.time}</td>
+                      <td>{e.ai && <span className="ai-badge">AI推荐</span>}</td>
+                      <td>
+                        {e.status === 'pending' && <button className="btn" style={{fontSize: 12}}>执行</button>}
+                        {e.status === 'processing' && <button className="btn" style={{fontSize: 12}}>完成</button>}
+                        {e.status === 'done' && <span style={{fontSize: 12, color: '#999'}}>✓</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 界面7：护理计划
+    // ============================================================
+    function CarePlanView() {
+      return (
+        <div style={{padding: 16, display: 'grid', gridTemplateColumns: '1fr 320px', gap: 16}}>
+          <div className="card" style={{margin: 0}}>
+            <div className="card-header">
+              护理计划管理
+              <button className="btn ai">🤖 AI 生成护理计划</button>
+            </div>
+            <div className="card-body" style={{padding: 0}}>
+              {carePlans.map(c => (
+                <div key={c.id} style={{
+                  padding: 16, borderBottom: '1px solid #F0F2F5',
+                  borderLeft: `3px solid ${c.status === 'active' ? '#4A9EFF' : '#52C41A'}`,
+                  margin: '0 0 0 0'
+                }}>
+                  <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8}}>
+                    <span style={{fontWeight: 600, fontSize: 14}}>{c.patient}</span>
+                    {c.ai && <span className="ai-badge">AI生成</span>}
+                    <span className="tag blue">{c.status === 'active' ? '执行中' : '已完成'}</span>
+                    <span className="tag gray">{c.id}</span>
+                  </div>
+                  <div style={{fontSize: 13, marginBottom: 6}}><strong>护理问题：</strong>{c.problem}</div>
+                  <div style={{fontSize: 13, marginBottom: 6}}><strong>预期目标：</strong>{c.goal}</div>
+                  <div style={{fontSize: 13, marginBottom: 8, color: '#666'}}><strong>护理措施：</strong>{c.intervention}</div>
+                  <div style={{display: 'flex', gap: 8}}>
+                    <button className="btn" style={{fontSize: 12}}>编辑</button>
+                    <button className="btn" style={{fontSize: 12}}>评估</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 右侧：AI 护理计划生成器 */}
+          <div className="card" style={{margin: 0}}>
+            <div className="card-header" style={{background: '#FFF8F0', borderBottomColor: '#FFD8A8'}}>
+              <span style={{color: '#FF8C42'}}>🤖 AI 护理计划生成</span>
+            </div>
+            <div className="card-body" style={{fontSize: 13}}>
+              <div style={{marginBottom: 12}}>
+                <div style={{fontSize: 12, color: '#999', marginBottom: 4}}>选择患者和问题：</div>
+                <textarea style={{
+                  width: '100%', height: 80, padding: 8, borderRadius: 6,
+                  border: '1px solid #D0D5DD', fontSize: 13, resize: 'vertical'
+                }} placeholder="描述患者的护理问题，AI将自动生成护理计划..."></textarea>
+              </div>
+              <button className="btn ai" style={{width: '100%', justifyContent: 'center', marginBottom: 12}}>
+                ⚡ AI 生成护理计划
+              </button>
+              <div style={{fontSize: 12, color: '#999', lineHeight: 1.6}}>
+                AI 将基于：<br/>
+                · NANDA 护理诊断标准<br/>
+                · 患者个人情况<br/>
+                · 循证护理依据<br/>
+                生成个性化护理计划
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 界面8：体温单
+    // ============================================================
+    function TempChartView() {
+      // 简化的体温图表（用div模拟）
+      const allTempData = [
+        { day: '04-24', m: 36.5, a: 36.8, name: '王秀兰' },
+        { day: '04-25', m: 36.7, a: 37.0, name: '王秀兰' },
+        { day: '04-26', m: 36.8, a: 36.9, name: '王秀兰' },
+        { day: '04-27', m: 36.6, a: 36.7, name: '王秀兰' },
+        { day: '04-28', m: 36.5, a: 36.8, name: '王秀兰' },
+        { day: '04-29', m: 36.4, a: 36.6, name: '王秀兰' },
+        { day: '04-30', m: 36.5, a: null, name: '王秀兰' },
+      ];
+      const maxT = 39, minT = 35;
+      const chartHeight = 200;
+      const getY = (t) => chartHeight - ((t - minT) / (maxT - minT)) * chartHeight;
+
+      return (
+        <div style={{padding: 16}}>
+          <div style={{display: 'grid', gridTemplateColumns: '1fr 280px', gap: 16}}>
+            <div className="card" style={{margin: 0}}>
+              <div className="card-header">
+                体温单 · 王秀兰（301-1）
+                <div style={{display: 'flex', gap: 8}}>
+                  <select style={{padding: '4px 8px', borderRadius: 6, border: '1px solid #D0D5DD', fontSize: 12}}>
+                    {patients.map(p => <option key={p.id}>{p.bed} {p.name}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="card-body">
+                {/* 图表区域 */}
+                <div style={{position: 'relative', height: chartHeight + 40, marginLeft: 40, borderLeft: '1px solid #E8ECF0', borderBottom: '1px solid #E8ECF0'}}>
+                  {/* Y轴刻度 */}
+                  {[39, 38, 37, 36, 35].map(t => (
+                    <div key={t} style={{
+                      position: 'absolute', left: -36, top: getY(t) - 8,
+                      fontSize: 11, color: '#999', width: 32, textAlign: 'right'
+                    }}>{t}°</div>
+                  ))}
+                  {/* 参考线 */}
+                  <div style={{position: 'absolute', left: 0, right: 0, top: getY(37), height: 1, background: '#FFE4E4', borderTop: '1px dashed #FF6B6B'}}></div>
+                  <div style={{position: 'absolute', left: 8, top: getY(37) - 16, fontSize: 10, color: '#FF6B6B'}}>发热线 37°C</div>
+
+                  {/* 体温数据点 */}
+                  {allTempData.map((d, i) => (
+                    <div key={i} style={{position: 'absolute', bottom: 0, left: `${(i / (allTempData.length - 1)) * 100}%`, transform: 'translateX(-50%)'}}>
+                      {d.m && (
+                        <div style={{
+                          position: 'absolute', bottom: getY(d.m), left: -4,
+                          width: 8, height: 8, borderRadius: 2, background: '#4A9EFF',
+                          transform: 'translateY(50%)'
+                        }} title={`上午 ${d.m}°C`}></div>
+                      )}
+                      {d.a && (
+                        <div style={{
+                          position: 'absolute', bottom: getY(d.a), left: 4,
+                          width: 8, height: 8, borderRadius: '50%', background: '#FF6B6B',
+                          transform: 'translateY(50%)'
+                        }} title={`下午 ${d.a}°C`}></div>
+                      )}
+                      <div style={{position: 'absolute', bottom: -20, left: 0, transform: 'translateX(-50%)', fontSize: 10, color: '#999', whiteSpace: 'nowrap'}}>{d.day.slice(3)}</div>
+                    </div>
+                  ))}
+
+                  {/* 连线（上午） */}
+                  <svg style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none'}}>
+                    <polyline
+                      points={allTempData.filter(d => d.m).map((d, i) => `${(allTempData.indexOf(d) / (allTempData.length - 1)) * 100}%,${getY(d.m)}`).join(' ')}
+                      fill="none" stroke="#4A9EFF" strokeWidth="2"
+                    />
+                    <polyline
+                      points={allTempData.filter(d => d.a).map((d, i) => `${(allTempData.indexOf(d) / (allTempData.length - 1)) * 100}%,${getY(d.a)}`).join(' ')}
+                      fill="none" stroke="#FF6B6B" strokeWidth="2" strokeDasharray="4 2"
+                    />
+                  </svg>
+                </div>
+                <div style={{display: 'flex', gap: 16, fontSize: 12, color: '#666', marginTop: 24}}>
+                  <span><span style={{display: 'inline-block', width: 12, height: 3, background: '#4A9EFF', verticalAlign: 'middle', marginRight: 4}}></span>上午体温</span>
+                  <span><span style={{display: 'inline-block', width: 12, height: 3, background: '#FF6B6B', verticalAlign: 'middle', marginRight: 4, borderStyle: 'dashed'}}></span>下午体温</span>
+                  <span style={{marginLeft: 'auto'}}>正常范围：36.0~37.0°C</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 右侧：AI 分析 */}
+            <div className="card" style={{margin: 0}}>
+              <div className="card-header" style={{background: '#FFF8F0', borderBottomColor: '#FFD8A8'}}>
+                <span style={{color: '#FF8C42'}}>🤖 AI 体温趋势分析</span>
+              </div>
+              <div className="card-body" style={{fontSize: 13, lineHeight: 1.8}}>
+                <div style={{marginBottom: 12}}>
+                  <strong>趋势判断：</strong><span className="tag green" style={{marginLeft: 8}}>稳定</span>
+                </div>
+                <div style={{marginBottom: 8, color: '#666'}}>
+                  患者体温近7天波动在36.4~37.0°C之间，处于正常范围，术后恢复良好。
+                </div>
+                <div className="ai-highlight">
+                  <strong>AI建议：</strong><br/>
+                  体温正常，无需特殊处理。继续每日2次体温监测，至拆线后1天。
+                </div>
+                <div style={{marginTop: 16, fontSize: 12, color: '#999'}}>
+                  <strong>AI 识别的异常模式：</strong><br/>
+                  · 未发现持续发热<br/>
+                  · 未发现体温骤升/骤降<br/>
+                  · 昼夜温差 &lt; 0.5°C（正常）
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ============================================================
+    // 主 App
+    // ============================================================
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: '今日总览', icon: '📊' },
+      { id: 'ai-record', label: 'AI 记录', icon: '🤖', badge: null },
+      { id: 'quality', label: '智能质控', icon: '✅', badge: 2 },
+      { id: 'handover', label: '交班报告', icon: '📋' },
+      { id: 'education', label: '健康宣教', icon: '📖' },
+      { id: 'exec', label: '执行单', icon: '📝' },
+      { id: 'careplan', label: '护理计划', icon: '📋' },
+      { id: 'temp', label: '体温单', icon: '🌡️' },
+    ];
+
+    function App() {
+      const [activeView, setActiveView] = useState('dashboard');
+
+      const renderView = () => {
+        switch(activeView) {
+          case 'dashboard': return <DashboardView />;
+          case 'ai-record': return <AIRecordView />;
+          case 'quality': return <QualityCheckView />;
+          case 'handover': return <HandoverView />;
+          case 'education': return <EducationView />;
+          case 'exec': return <ExecListView />;
+          case 'careplan': return <CarePlanView />;
+          case 'temp': return <TempChartView />;
+          default: return <DashboardView />;
+        }
+      };
+
+      return (
+        <>
+          <TopBar />
+          <div className="main-layout">
+            <div className="side-nav">
+              <div style={{padding: '12px 16px', fontSize: 11, color: '#999', textTransform: 'uppercase', letterSpacing: 1, fontWeight: 600}}>
+                护理文书系统
+              </div>
+              {NAV_ITEMS.map(item => (
+                <div
+                  key={item.id}
+                  className={`nav-item ${activeView === item.id ? 'active' : ''}`}
+                  onClick={() => setActiveView(item.id)}
+                >
+                  <span className="nav-icon">{item.icon}</span>
+                  <span>{item.label}</span>
+                  {item.badge && <span className="badge orange">{item.badge}</span>}
+                </div>
+              ))}
+              <div style={{flex: 1}}></div>
+              <div style={{padding: 16, borderTop: '1px solid #E8ECF0', fontSize: 11, color: '#BBB'}}>
+                CareAI v3.6 · 2036
+              </div>
+            </div>
+            <div className="main-content">
+              {renderView()}
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

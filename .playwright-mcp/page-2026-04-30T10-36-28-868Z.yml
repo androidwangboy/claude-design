@@ -1,0 +1,158 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: AI
+      - generic [ref=e7]: 护理文书
+    - navigation [ref=e8]:
+      - generic [ref=e9] [cursor=pointer]:
+        - generic [ref=e10]: ◈
+        - generic [ref=e11]: 工作台
+      - generic [ref=e12] [cursor=pointer]:
+        - generic [ref=e13]: ◇
+        - generic [ref=e14]: 患者列表
+      - generic [ref=e15] [cursor=pointer]:
+        - generic [ref=e16]: ▣
+        - generic [ref=e17]: 护理记录
+      - generic [ref=e18] [cursor=pointer]:
+        - generic [ref=e19]: ⟐
+        - generic [ref=e20]: AI 辅助
+        - generic [ref=e21]: NEW
+      - generic [ref=e22] [cursor=pointer]:
+        - generic [ref=e23]: ⟳
+        - generic [ref=e24]: 交接班
+      - generic [ref=e25] [cursor=pointer]:
+        - generic [ref=e26]: ⚙
+        - generic [ref=e27]: 设置
+    - generic [ref=e28]:
+      - generic [ref=e29]: 张
+      - generic [ref=e30]:
+        - generic [ref=e31]: 张晓明 RN
+        - generic [ref=e32]: 白班 08:00-16:00
+  - generic [ref=e33]:
+    - banner [ref=e34]:
+      - generic [ref=e35]: 工作台
+      - textbox "搜索患者、医嘱..." [ref=e37]
+      - generic [ref=e38]:
+        - generic [ref=e39]:
+          - img [ref=e40]
+          - generic [ref=e42]: "3"
+        - generic [ref=e43]: 18:36
+    - generic [ref=e45]:
+      - generic [ref=e46]:
+        - generic [ref=e47]:
+          - generic [ref=e48]: ◈
+          - text: 我的患者
+          - generic [ref=e49]: 5人
+        - generic [ref=e50] [cursor=pointer]:
+          - generic [ref=e52]:
+            - generic [ref=e53]: undefined床
+            - generic [ref=e54]: undefined undefined岁
+          - generic [ref=e57]:
+            - generic [ref=e58]:
+              - generic [ref=e59]: HR undefined
+              - generic [ref=e60]: BP undefined
+              - generic [ref=e61]: SpO₂ undefined%
+            - generic [ref=e62]: undefined护理
+        - generic [ref=e63] [cursor=pointer]:
+          - generic [ref=e65]:
+            - generic [ref=e66]: undefined床
+            - generic [ref=e67]: undefined undefined岁
+          - generic [ref=e70]:
+            - generic [ref=e71]:
+              - generic [ref=e72]: HR undefined
+              - generic [ref=e73]: BP undefined
+              - generic [ref=e74]: SpO₂ undefined%
+            - generic [ref=e75]: undefined护理
+        - generic [ref=e76] [cursor=pointer]:
+          - generic [ref=e78]:
+            - generic [ref=e79]: undefined床
+            - generic [ref=e80]: undefined undefined岁
+          - generic [ref=e83]:
+            - generic [ref=e84]:
+              - generic [ref=e85]: HR undefined
+              - generic [ref=e86]: BP undefined
+              - generic [ref=e87]: SpO₂ undefined%
+            - generic [ref=e88]: undefined护理
+        - generic [ref=e89] [cursor=pointer]:
+          - generic [ref=e91]:
+            - generic [ref=e92]: undefined床
+            - generic [ref=e93]: undefined undefined岁
+          - generic [ref=e96]:
+            - generic [ref=e97]:
+              - generic [ref=e98]: HR undefined
+              - generic [ref=e99]: BP undefined
+              - generic [ref=e100]: SpO₂ undefined%
+            - generic [ref=e101]: undefined护理
+        - generic [ref=e102] [cursor=pointer]:
+          - generic [ref=e104]:
+            - generic [ref=e105]: undefined床
+            - generic [ref=e106]: undefined undefined岁
+          - generic [ref=e109]:
+            - generic [ref=e110]:
+              - generic [ref=e111]: HR undefined
+              - generic [ref=e112]: BP undefined
+              - generic [ref=e113]: SpO₂ undefined%
+            - generic [ref=e114]: undefined护理
+      - generic [ref=e115]:
+        - generic [ref=e116]:
+          - generic [ref=e117]:
+            - generic [ref=e118]: ⟐
+            - generic [ref=e119]: AI 智能提醒
+          - generic [ref=e120]:
+            - text: 3床
+            - strong [ref=e121]: 李明华
+            - text: — 建议今日复查血常规，WBC趋势连续上升
+          - generic [ref=e122]:
+            - button "查看详情" [ref=e123] [cursor=pointer]
+            - button "忽略" [ref=e124] [cursor=pointer]
+        - generic [ref=e125]:
+          - generic [ref=e126]: ▣
+          - text: 今日任务
+        - generic [ref=e127]:
+          - checkbox [ref=e128]
+          - generic [ref=e129]: 08:30
+          - generic [ref=e130]: 紧急
+          - generic [ref=e131]: 静脉输液 - 头孢呋辛 2g
+        - generic [ref=e132]:
+          - checkbox [checked] [ref=e133]
+          - generic [ref=e134]: 09:00
+          - generic [ref=e135]: 常规
+          - generic [ref=e136]: 伤口换药
+        - generic [ref=e137]:
+          - checkbox [ref=e138]
+          - generic [ref=e139]: 10:00
+          - generic [ref=e140]: 紧急
+          - generic [ref=e141]: 采血标本
+        - generic [ref=e142]:
+          - checkbox [ref=e143]
+          - generic [ref=e144]: 14:00
+          - generic [ref=e145]: 常规
+          - generic [ref=e146]: 术前准备
+        - generic [ref=e147]:
+          - checkbox [ref=e148]
+          - generic [ref=e149]: 15:30
+          - generic [ref=e150]: 可选
+          - generic [ref=e151]: 血糖监测
+        - generic [ref=e152]:
+          - checkbox [ref=e153]
+          - generic [ref=e154]: 16:00
+          - generic [ref=e155]: 紧急
+          - generic [ref=e156]: 胰岛素注射 10U
+      - generic [ref=e157]:
+        - generic [ref=e158]:
+          - generic [ref=e159]: 今日完成
+          - img [ref=e160]:
+            - generic [ref=e163]: 1/6
+          - generic [ref=e164]: 17%
+        - generic [ref=e165]:
+          - generic [ref=e166]: AI辅助记录
+          - generic [ref=e167]: "8"
+          - generic [ref=e168]: 比昨日 +2 ↑
+        - generic [ref=e169]:
+          - generic [ref=e170]: 平均记录时间
+          - generic [ref=e171]: 2.3 分钟
+          - generic [ref=e172]: "传统方式: 5.8分钟"
+        - generic [ref=e173]:
+          - generic [ref=e174]: 待处理提醒
+          - generic [ref=e175]: "3"
+          - generic [ref=e176]: 1条需紧急处理
