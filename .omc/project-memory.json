@@ -1,0 +1,109 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1777644405407,
+  "projectRoot": "D:\\d\\Develop\\Design",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      }
+    ],
+    "frameworks": [],
+    "packageManager": "npm",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": null,
+    "testCommand": null,
+    "lintCommand": null,
+    "devCommand": null,
+    "scripts": {}
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "src"
+    ],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "ai-nursing-documentation-2036": {
+      "path": "ai-nursing-documentation-2036",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1777644405291,
+      "keyFiles": [
+        "index.html"
+      ]
+    },
+    "ai-nursing-system": {
+      "path": "ai-nursing-system",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1777644405295,
+      "keyFiles": [
+        "index.html"
+      ]
+    },
+    "EntroCamp学习笔记": {
+      "path": "EntroCamp学习笔记",
+      "purpose": null,
+      "fileCount": 0,
+      "lastAccessed": 1777644405319,
+      "keyFiles": []
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 1,
+      "lastAccessed": 1777644405321,
+      "keyFiles": [
+        "sidebar.jsx"
+      ]
+    },
+    "warm-nursing": {
+      "path": "warm-nursing",
+      "purpose": null,
+      "fileCount": 1,
+      "lastAccessed": 1777644405322,
+      "keyFiles": [
+        "index.html"
+      ]
+    },
+    "ai-nursing-system\\src": {
+      "path": "ai-nursing-system\\src",
+      "purpose": "Source code",
+      "fileCount": 3,
+      "lastAccessed": 1777644405324,
+      "keyFiles": [
+        "app.jsx",
+        "primitives.jsx",
+        "sidebar.jsx"
+      ]
+    },
+    "src\\pages": {
+      "path": "src\\pages",
+      "purpose": "Page components",
+      "fileCount": 1,
+      "lastAccessed": 1777644405326,
+      "keyFiles": [
+        "handoff.jsx"
+      ]
+    }
+  },
+  "hotPaths": [],
+  "userDirectives": []
+}

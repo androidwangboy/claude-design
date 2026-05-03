@@ -1,0 +1,7 @@
+{
+  "tool_name": "WebFetch",
+  "tool_input_preview": "{\"url\":\"https://github.com/Tencent/Hunyuan\",\"prompt\":\"找出腾讯混元2.0和hy3-preview模型的对比信息、能力差异、基准测试结果\"}",
+  "error": "Unable to verify if domain github.com is safe to fetch. This may be due to network restrictions or enterprise security policies blocking claude.ai.",
+  "timestamp": "2026-05-02T00:31:58.460Z",
+  "retry_count": 2
+}

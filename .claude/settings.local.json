@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm view *)",
+      "Bash(npm install *)",
+      "Bash(npx agent-browser *)",
+      "Read(//c/Users/Administrator/.claude/plugins/**)",
+      "Read(//c/Users/Administrator/.claude/skills/**)",
+      "Read(//c/Users/Administrator/.claude/**)",
+      "Bash(npx skills *)",
+      "Bash(git config *)",
+      "Bash(gh auth *)",
+      "Bash(git clone *)",
+      "Bash(gh search *)",
+      "Bash(gh repo *)",
+      "Bash(gh api *)",
+      "WebFetch(domain:world.coze.site)",
+      "Bash(curl *)",
+      "Bash(claude plugin *)"
+    ]
+  }
+}

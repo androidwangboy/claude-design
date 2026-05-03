@@ -1,0 +1,108 @@
+<h2>整体架构：云管端分离模型</h2>
+<p class="subtitle">云端管理平面 + 医院边缘节点 + 受限通道同步</p>
+
+<div class="mockup">
+  <div class="mockup-header">系统架构总览</div>
+  <div class="mockup-body" style="padding: 30px; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e0e0e0;">
+
+    <!-- Cloud Layer -->
+    <div style="margin-bottom: 30px;">
+      <div style="text-align: center; font-size: 13px; color: #60a5fa; font-weight: 600; letter-spacing: 1px; margin-bottom: 12px;">☁️ 云端管理平面 (Cloud Control Plane)</div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+        <div style="background: #1e3a5f; border: 1px solid #3b82f6; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">📦</div>
+          <div style="font-weight: 600; font-size: 13px;">模块仓库</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">版本管理<br>增量包构建</div>
+        </div>
+        <div style="background: #1e3a5f; border: 1px solid #3b82f6; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">⚙️</div>
+          <div style="font-weight: 600; font-size: 13px;">配置中心</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">医院个性化<br>功能开关</div>
+        </div>
+        <div style="background: #1e3a5f; border: 1px solid #3b82f6; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">📊</div>
+          <div style="font-weight: 600; font-size: 13px;">监控运维</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">健康检查<br>日志聚合</div>
+        </div>
+        <div style="background: #1e3a5f; border: 1px solid #3b82f6; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">🔐</div>
+          <div style="font-weight: 600; font-size: 13px;">认证授权</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">证书分发<br>访问控制</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gateway Layer -->
+    <div style="margin: 0 auto; width: 60%; position: relative; margin-top: 20px; margin-bottom: 20px;">
+      <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+        <div style="flex: 1; height: 2px; background: linear-gradient(90deg, #3b82f6, #f59e0b);"></div>
+        <div style="background: #4a2c0a; border: 2px solid #f59e0b; border-radius: 20px; padding: 10px 24px; font-size: 13px; font-weight: 600; color: #fbbf24; white-space: nowrap;">
+          🔒 医院安全网关 / 前置机<br>
+          <span style="font-size: 11px; color: #d4a574; font-weight: 400;">受限出口 · 白名单 · 双向 TLS</span>
+        </div>
+        <div style="flex: 1; height: 2px; background: linear-gradient(90deg, #f59e0b, #3b82f6);"></div>
+      </div>
+      <div style="text-align: center; font-size: 11px; color: #94a3b8; margin-top: 6px;">HTTPS · 增量同步 · 断点续传 · 数据不出院</div>
+    </div>
+
+    <!-- Hospital Edge Layer -->
+    <div style="margin-top: 20px;">
+      <div style="text-align: center; font-size: 13px; color: #34d399; font-weight: 600; letter-spacing: 1px; margin-bottom: 12px;">🏥 医院边缘节点 (Hospital Edge Node)</div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px;">
+        <div style="background: #134e4a; border: 1px solid #34d399; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">📄</div>
+          <div style="font-weight: 600; font-size: 13px;">护理文书</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Java 容器<br>v2.3.1</div>
+        </div>
+        <div style="background: #134e4a; border: 1px solid #34d399; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">💊</div>
+          <div style="font-weight: 600; font-size: 13px;">药品管理</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">.NET 容器<br>v1.8.0</div>
+        </div>
+        <div style="background: #134e4a; border: 1px solid #34d399; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">🫀</div>
+          <div style="font-weight: 600; font-size: 13px;">生命体征</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Go 容器<br>v3.1.0</div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+        <div style="background: #134e4a; border: 1px solid #34d399; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">📋</div>
+          <div style="font-weight: 600; font-size: 13px;">交接班</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Vue 前端<br>v2.0.3</div>
+        </div>
+        <div style="background: #134e4a; border: 1px solid #34d399; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">🔌</div>
+          <div style="font-weight: 600; font-size: 13px;">HIS 集成适配器</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Python 容器<br>v1.2.0</div>
+        </div>
+        <div style="background: #134e4a; border: 1px solid #34d399; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">🤖</div>
+          <div style="font-weight: 600; font-size: 13px;">AI 辅助模块</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Python 容器<br>v0.9.0 (可选)</div>
+        </div>
+      </div>
+      <!-- Local DB -->
+      <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+        <div style="background: #1a1a2e; border: 1px solid #6366f1; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">🗄️</div>
+          <div style="font-weight: 600; font-size: 13px;">本地数据库集群</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">各模块独立 DB · 数据不出院</div>
+        </div>
+        <div style="background: #1a1a2e; border: 1px solid #6366f1; border-radius: 8px; padding: 14px; text-align: center;">
+          <div style="font-size: 20px; margin-bottom: 4px;">🔄</div>
+          <div style="font-weight: 600; font-size: 13px;">本地同步代理</div>
+          <div style="font-size: 11px; color: #94a3b8; margin-top: 4px;">离线缓存 · 冲突合并 · 心跳上报</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Flow Arrows -->
+    <div style="text-align: center; margin-top: 24px; padding: 12px; background: #1e1e2e; border-radius: 8px; border: 1px solid #4b5563;">
+      <div style="font-size: 12px; color: #94a3b8;">
+        <strong style="color: #e0e0e0;">数据流原则：</strong>
+        患者数据只在本地 · 配置和模块包双向同步 · 元数据（统计/健康状态）上报云端
+      </div>
+    </div>
+  </div>
+</div>
